@@ -255,7 +255,7 @@ document.querySelectorAll('.work ul, .services ul, .quote').forEach(area => area
 }));
 
 // ---------- The uniform in a dark room, and the intro: logo on black, zoom out to the shirt, shirt moves aside ----------
-// images/shirt.webp is the cloth of the real shirt, taken from a video and laid on a slimmer cut, stored as grey tiles: folds (large), outline, two of slopes for the light, depth.
+// images/shirt.webp is the owner's photo of the shirt, on a sheet turned black. The drawn logo of the first seconds melts into the print in the photo.
 const page = document.documentElement;
 const hero = document.querySelector('.hero');
 const spot = hero.querySelector('.shirt'); // where the shirt ends up; styles.css decides
@@ -270,38 +270,15 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   const gl = !still && canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!gl) return noShirt();
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const pictures = await Promise.all([load(spot.dataset.shirt), load(spot.dataset.logo)]);
+  const pictures = await Promise.all([load(spot.querySelector('img').src), load(spot.dataset.logo)]);
 
   const common = `#version 300 es
     precision highp float;
-    uniform sampler2D shirt, logo; uniform vec2 size, at, focus, turn, lamp; uniform float scale, lit, print, room, time;`;
-  const tiles = `
-    float tile(vec2 u, vec2 from) { return texture(shirt, (from + clamp(u, .004, .996) * 640.) / vec2(2880., 1920.)).r; }
-    float folds(vec2 u) { return texture(shirt, clamp(u, .002, .998) * 1600. / vec2(2880., 1920.)).r - .55; }
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-    float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }`;
+    uniform sampler2D shirt, logo; uniform vec2 size, at, lamp; uniform float scale, lay, lit, print, dim, time;
+    const vec2 focus = vec2(.4945, .4649); // middle of the print, measured in photo widths from the top left
+    `;
   const place = `
-    vec2 put(vec2 u) { return (u - focus) * vec2(scale, -scale) + at; } // shirt position (0 to 1, from the top left) to pixels from the middle
-    vec4 clip(vec2 u) {
-      float z = texture(shirt, (vec2(1600., 1280.) + clamp(u, .004, .996) * 640.) / vec2(2880., 1920.)).r * .26 - .1;
-      vec2 c = u - vec2(.5); float w = 1. - (z * cos(turn.x) - c.x * sin(turn.x)) * .35;
-      c.x = c.x * cos(turn.x) + z * sin(turn.x); c.y += z * sin(turn.y);
-      return vec4(put(c / mix(1., w, .6) + vec2(.5)) * 2. / size, 0., 1.);
-    }`;
-  const light = `
-    // cloth or print under the lamp: one white lamp high on the right, a thin edge light, the rest near black
-    vec3 shade(vec2 u, vec3 base, float sheen) {
-      vec3 n = vec3(tile(u, vec2(2240., 0.)) * 2. - 1., tile(u, vec2(1600., 640.)) * 2. - 1., 0.); n.z = sqrt(max(.02, 1. - dot(n.xy, n.xy)));
-      n = normalize(vec3(n.x + n.z * sin(turn.x) * .6, n.y - n.z * sin(turn.y), n.z));
-      float d = folds(u), f = exp(d * 5.);
-      vec2 away = (u - vec2(.53 + lamp.x * .12, .25)) * vec2(2.7, 3.0); float spot = exp(-dot(away, away));
-      float key = pow(max(0., (dot(n, normalize(vec3(.42 + lamp.x, .78 + lamp.y, .5))) + .06) / 1.06), 1.7);
-      float right = pow(max(0., dot(n, normalize(vec3(.93, .34, .02)))), 2.4), left = pow(max(0., dot(n, normalize(vec3(-.9, .42, -.1)))), 3.);
-      vec3 l = vec3(1.02, 1., .98) * (key * 5.2 * spot + right * 1.9 * exp(-u.y * 1.6) + left * .22) + vec3(.034, .038, .052);
-      float gleam = pow(max(0., dot(n, normalize(vec3(-.3 + lamp.x, .5 + lamp.y, .8)))), 14.) * exp(d * 9.) * spot;
-      return base * l * f + vec3(.8, .88, 1.) * gleam * sheen;
-    }
-    vec3 film(vec3 c) { return pow(c / (1. + c * .25), vec3(1. / 2.2)); }`;
+    vec4 put(vec2 u) { return vec4(((u - focus) * vec2(scale, -scale) + at) * 2. / size, 0., 1.); }`;
   const make = (vertex, fragment) => {
     const program = gl.createProgram();
     [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, src]) => {
@@ -317,56 +294,35 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('shader');
     gl.useProgram(program);
     gl.uniform1i(gl.getUniformLocation(program, 'logo'), 1);
-    const at = Object.fromEntries(['size', 'at', 'focus', 'turn', 'lamp', 'scale', 'lit', 'print', 'room', 'time'].map(k => [k, gl.getUniformLocation(program, k)]));
+    const at = Object.fromEntries(['size', 'at', 'lamp', 'scale', 'lay', 'lit', 'print', 'dim', 'time', 'pixels'].map(k => [k, gl.getUniformLocation(program, k)]));
     return { program, at };
   };
-  // the room: a wall in the dark with one lamp on it, the shirt's shadow, and a little dust in the light
-  const wall = make(`
-    in vec2 u; void main() { gl_Position = vec4(u * 2. - 1., 0., 1.); }`, `${tiles}
-    out vec4 o; uniform vec2 fw; const vec3 edge = vec3(5., 7., 15.) / 255.; // fw: canvas in real pixels, edge: the page colour
+  // the photo, with one soft light on the print and the rest falling into the dark
+  const photo = make(`
+    in vec2 u; void main() { gl_Position = vec4(u * 2. - 1., 0., 1.); }`, `
+    out vec4 o; uniform vec2 pixels; const vec3 edge = vec3(5., 7., 15.) / 255.; // edge: the page colour
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
-      vec2 p = (gl_FragCoord.xy / fw - .5) * size, c = (p - at) / scale;
-      vec2 s = vec2(c.x, -c.y) + focus; 
-      float pool = exp(-dot((c - vec2(-.12, .1)) * vec2(1.05, 1.15), (c - vec2(-.12, .1)) * vec2(1.05, 1.15)) * 2.1);
-      vec2 q = c - vec2(-1.15, 1.25); float a = atan(q.y, q.x) + .78, beam = exp(-a * a * 9.) * smoothstep(2.9, .3, length(q));
-      float plaster = noise(c * 5.) * .5 + noise(c * 13.) * .3 + noise(c * 41.) * .2;
-      vec3 col = vec3(.0010, .0013, .0027) + vec3(.0010, .0014, .0046) * pool * (.7 + .6 * plaster) + vec3(.0030, .0036, .0066) * beam * (.8 + .4 * plaster);
-      float shadow = smoothstep(.0, .9, textureLod(shirt, (vec2(1600., 1280.) + clamp(s - vec2(.07, .05), .01, .99) * 640.) / vec2(2880., 1920.), 4.).r) * step(abs(s.x - .57), .5) * step(abs(s.y - .55), .5);
-      col *= 1. - .62 * shadow;
-      for (int k = 0; k < 2; k++) { // dust
-        vec2 g = c * (5. + float(k) * 4.) + vec2(time * .02, -time * .013 * float(k + 1)), i = floor(g); float h = hash(i + float(k) * 7.);
-        vec2 at_ = vec2(hash(i + 3.), hash(i + 9.)) * .7 + .15; float r = length(fract(g) - at_);
-        col += vec3(.55, .62, .8) * step(.72, h) * smoothstep(.02, .0, r) * (.5 + .5 * sin(time * .7 + h * 40.)) * (pool * .10 + beam * .16);
-      }
-      col *= room;
-      col = pow(col, vec3(1. / 2.2));
-      col = mix(edge * room, col, smoothstep(0., .22, gl_FragCoord.y / fw.y)); // melts into the page below
-      o = vec4(col + (hash(gl_FragCoord.xy + time) - .5) / 160. * room, 1.);
-    }`);
-  const cloth = make(`${place}
-    in vec2 u; out vec2 U; void main() { U = u; gl_Position = clip(u); }`, `${tiles}${light}
-    in vec2 U; out vec4 o;
-    void main() {
-      float d = tile(U, vec2(1600., 0.)) - .5, soft = max(fwidth(d), .012), mask = smoothstep(-.1 * soft, 1.6 * soft, d - .035);
-      vec2 g = U * vec2(900., 700.); float near = 1. - smoothstep(.6, 2.4, max(fwidth(g.x), fwidth(g.y)));
-      float knit = sin(g.x + .8 * sin(g.y)) * sin(g.y) * near + (noise(U * 620.) - .5) * .8 + (noise(U * vec2(1500., 1300.)) - .5) * .9 * near;
-      vec3 col = shade(U, vec3(.0105, .0142, .036) * (1. + .15 * knit), .085);
-      o = vec4(film(col) * lit, 1.) * mask * smoothstep(0., .25, lit);
+      vec2 p = gl_FragCoord.xy / pixels, c = ((p - .5) * size - at) / scale, s = vec2(c.x, -c.y) + focus, t = vec2(s.x, s.y / 1.111);
+      vec2 inside = smoothstep(vec2(0.), vec2(.09, .05), t) * smoothstep(vec2(0.), vec2(.05), 1. - t);
+      vec3 col = pow(texture(shirt, clamp(t, .001, .999)).rgb, vec3(2.2));
+      col = mix(vec3(.0052, .0054, .0060), col, inside.x * inside.y);
+      float bright = smoothstep(.16, .5, dot(col, vec3(.3, .6, .1)));
+      vec2 a = (c - vec2(.03, .05) - lamp * .12) * vec2(1.75, 1.95); float spot = exp(-dot(a, a));
+      float dark = mix(1., .30 + .70 * smoothstep(-.60, -.20, c.x), dim);
+      col *= mix(.20, 1.25, spot) * mix(1., mix(.37, .74, bright), dim) * mix(dark, 1., bright * .5);
+      col = mix(vec3(dot(col, vec3(.25, .6, .15))), col, .82); // a touch less blue, closer to black
+      col = pow(col * lit, vec3(1. / 2.2));
+      col = mix(edge * lit, col, smoothstep(0., .24, p.y));
+      o = vec4(col + (hash(gl_FragCoord.xy + time) - .5) / 140. * lit, 1.);
     }`);
   const mark = make(`${place}
-    in vec2 u, to; out vec2 U, L;
-    void main() {
-      U = to; L = u; vec4 flat_ = vec4(put(vec2(.3075, .132) + u * vec2(.385, .3166)) * 2. / size, 0., 1.);
-      gl_Position = mix(flat_, clip(to), smoothstep(0., 1., lit));
-    }`, `${tiles}${light}
-    in vec2 U, L; out vec4 o;
-    void main() {
-      vec4 ink = texture(logo, L); vec3 c = ink.rgb / max(ink.a, .001);
-      vec3 col = film(shade(U, pow(c, vec3(2.2)) * (.52 + .05 * (noise(U * 620.) - .5)), .012));
-      o = vec4(mix(c, col, smoothstep(0., .8, lit)), 1.) * ink.a * print;
-    }`);
+    in vec2 u, to; out vec2 L;
+    void main() { L = u; gl_Position = mix(put(vec2(.3176, .3206) + u * vec2(.3538, .2885)), put(to), lay); }`, `
+    in vec2 L; out vec4 o;
+    void main() { o = texture(logo, L) * print * (1. - smoothstep(.40, .92, lit)); }`);
 
-  // ----- Shapes: one square for the room, a fine grid for the shirt, and the logo laid along the folds -----
+  // ----- Shapes: one square for the photo, and the logo laid exactly over the print -----
   const shape = (u, to, cols, rows) => {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -383,8 +339,8 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     return () => { gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); };
   };
   const grid = (cols, rows) => { const g = []; for (let y = 0; y <= rows; y++) for (let x = 0; x <= cols; x++) g.push(x / cols, y / rows); return g; };
-  const print = Array.from(new Uint16Array(Uint8Array.from(atob('F1AsIThUaCHfV5Qhqlu9IYJf4iF8YwQikWcjIrNrQiLRb2Ei5XN+Iu93liL3e6ciCYCxIiuEtyJaiLgih4yvIqGQlSKilGcilZgrIoSc8SF4oMkheaS4IZiotiGarLAh5LCEIf5PXyUgVJolylfEJZpb6iV4XwwmdWMrJoxnSSata2cmy2+FJt5zoibnd7km8HvJJgKA0iYihNcmTYjXJneMzSaPkLMmk5SGJoqYTCZ/nBQmeaDtJYGk3yWmqOAlrKzdJfewsiW+T0Qp5FN9KZdXoCl0W8ApXl/dKWNj+Sl9ZxMqnmsuKrpvSirLc2Qq1Xd6Kt97iCrwf48qDISRKi+IjSpRjIIqZ5BpKnCUPypxmAkqdZzVKX6gsymVpKopx6iyKdWstikjsY0pcE9NLZpThS1ZV6ctRlvDLT5f3C1LY/QtaGcKLohrIS6jbzous3NTLr93Zi7Le3Iu3X92LvaDdS4SiG8uLoxiLkKQSy5PlCUuW5j0LWycxS2GoKctraSjLeyosS0CrbotUrGTLShPQTFXU3kxI1ecMR9buTEhX9ExM2PnMVFn+jFwaw8yim8lMpxzOzKqd0wyuXtWMs1/WDLkg1Uy/odOMheMQTIskCsyP5QJMlKY3jFsnLQxkKCYMcSkljEMqaQxJa2tMXWxhzH0TjA1J1NqNf1WkDUCW681C1/HNR9j3DU7Z+81WWsCNnNvFzaHcys2mXc7Nqt7QzbAf0U21oNBNu+HOjYJjC02I5AYNjyU+jVVmNQ1dZyvNaGglTXapI41JamWNTytmDWLsW41104mOQxTYTnoVog581qnOf5evzkRY9U5KmfpOUdr/jlhbxI6eHMkOox3Mjqgezo6tX87OsuDOTrjhzI6AIwlOiGQETpClPY5Y5jWOYmctjm5oJw59aSPOT6pijlQrX45m7FPOc5OKD0FU2M94laIPe5apT35Xr09CmPWPSJn8D08awk+V28cPm9zKj6FdzM+mns4Pq5/Oj7Egzg+3YcyPvyLJT4jkBM+TJT7PXaY4D2jnMU92KCrPRallz1bqYQ9Zq1sPa2xOD3STjVBCVNvQedWkkHxWq1B+l7HQQpj6EEgZw9COmswQlRvP0Jtc0FChHc/Qpl7PkKufz5CxIM9Qt2HOEL9iy1CJ5AdQliUCUKKmPJBvpzYQfegvkE2paRBd6mJQXytaEHBsTBB205LRRJTg0XvVqRF91q/Rf5e3kUNYw5GI2dIRjxrcUZVb3pGbnNrRoV3WUabe05GsH9LRseDSUbfh0VG/4s8RiqQMEZflCBGl5gLRtGc8EUNodNFS6W1RYmplUWKrW5FzrEzReZOYkkbU5pJ91a5Sf5a1kkEX/1JEmM8SidnhUo/a7VKV2+3Sm9zmkqGd3pKnHtoSrJ/YUrIg19K4IdbSv6LVEoqkEtKYpQ+Sp6YKEranAtKFqHrSVGlykmMqaVJjK17Sc+xP0nvTnVNJFOtTf5WzU0EW+xNCl8ZThhjXE4rZ6hOQmvYTlhv2U5vc7pOhneYTp17hU60f35OyYN8TuCHeE7/i3JOK5BpTmOUW06gmEVO3ZwmThehBE5QpeBNiKm5TYatjE3JsU5N+U6DUS1Tu1EGV95RC1v/URFfK1IdY2dSMGenUkRr0VJab9ZScHPDUod3rVKee6BStX+dUsyDnFLlh5hSBIyRUjCQhlJnlHZSo5heUt6cP1IXoR1STKX4UYGpzlF+rZ5RwLFgUQJPj1U2U8lVDlfuVRNbEFYYXzdWJGNnVjVnmFZIa7tWXG/HVnFzxFaGd71WnHu6VrR/ulbNg7tW6oe4VgyMr1Y4kKJWbJSPVqaYdlbgnFdWFqE1VkmlEFZ6qeNVda2xVbaxclUJT55ZPVPYWRRXAFoaWyNaIF9HWixjblo8Z5RaTWuzWl5vxVptc81afnfRWpF71Fqqf9haxoPZWueH11oOjM9aO5DAWm+Uq1qomJBa4ZxxWhahT1pFpShadKn4WWutxFmssYRZCU+wXT1T610VVxReHVs5XiZfXF40Y4BeRmejXlRrwF5db9VeYnPhXml36F54e+9ekn/1XrOD+F7ah/deBozvXjeQ315ulMheqJitXuGcjl4WoWxeRKVDXnCpEV5mrdtdprGaXQFPw2E3U/9hEVcpYh1bUGIqX3ViPWObYlFnv2Jda91iXW/wYlRz+2JPdwFjWHsJY3J/EWOZgxdjyIcWY/yLDmM1kP1ib5TlYquYy2LknK1iGaGLYkelYmJ0qTBia636YauxuWHyTtRlKVMRZglXPWYaW2hmLV+RZkdjvGZeZ+RmaWsCZ2NvE2dRcxpnQ3cfZ0d7Jmdify9njoM1Z8aHM2cEjCdnQ5AVZ4CU/ma4mOdm7pzMZiKhrGZRpYVmgalVZnutIGa9sd9l307raRhTKWr9VlhqFVuHajBft2pPY+hqa2cUa3hrNGt0b0VrY3NKa1V3TWtYe1Nrcn9aa6CDXGvfh1RrJ4xDa2uQLWuklBlr05gHawCd8movodZqYKWyapSphGqTrVJq17ESas5OzW0JUwxu81Y+bhJbcm4yX6duVmPdbnVnDm+HazFviG9Db4BzSG94d0pvfXtNb5Z/UW/Eg01vB4g+b1WMJm+ckA1vz5T7bvKY7m4TneBuPKHJbm2lqG6lqX1uqK1Mbu6xDW7HTv5xA1M9cu9WcHIQW6VyM1/dclljFXN5Z0hzjWtsc5Jvf3OOc4VzineGc5B7iHOof4lz1oODcxuIcXNrjFVzspA7c+KUKnP/mCBzHJ0Uc0Kh/3JypeByrKm2crGthnL3sUdy'), c => c.charCodeAt(0)).buffer), v => v / 65535);
-  const drawWall = shape(grid(1, 1), grid(1, 1), 1, 1), drawCloth = shape(grid(72, 72), grid(72, 72), 72, 72), drawMark = shape(grid(24, 20), print, 24, 20);
+  const print = Array.from(new Uint16Array(Uint8Array.from(atob('+FBhUiBV7VEXWYRRW10bUfthu1BJZ2lQiWsxUNJu1FClcspRMXdLUq96n1Jrfe9SsIBeU06F+lMNiotUjI3+VN+QRlX4kxJVdJZIVDmZnlOrnExTOKAQU9Kj5FIup89S1arOUq1QIlbSVLJV9FgOVYddH1T9YbBTXWejU8NrqlP3blpUYnJqVYd2BVb/eUZWpnyNVnp/31Y6gzdX84eJV7uL6FcdjylYXJLwV3KVXVfTmMxWrpyoVk6gg1beo15WSKdFVuaqUFZLUMhZW1R6WaRYmliOXftW32FmVkdmJVdma2lX+27JV+dxw1jSdIlZ63fIWf16+1kXfkNafoF0WoeFk1qViZ1aE421Wp+Qhlo5lB5ahJi4WaSckFlgoKBZ6KOKWUangFnvqopZ8U+kXcNTjl1pV1VdjF2TWrZh8lmTZZNav2meW7ZtIFxhcK1cunJZXd916126eRteRn0DXi2B9V0rhRpeo4gMXsiL411Oj6JdmpNqXWKYFl2SnP9ceaACXe2j3lw7p+Zc5KoDXbxPXGFBU4JhulZWYfJa+GAdYZBePmU8XpFoOV9xa21ggW5AYfRxc2GddZJhmHmXYTN9e2EqgYNhN4V1YeGIY2F/jHlh949oYbuTAWEjmJxgfJycYG6gemD1o0xgJadMYMuqlmC1T9NkJlMXZX9WJmWEWgFlG1+LZI9k+2IcaChjE2sqZH1u+GQZckNlj3VMZVB5F2VCfeRkJIH0ZOSE+mTHiCxlz4xHZaGQFWUBlIhk6JdIZEicOWQooApkyqP3YwmnCGSqqlRk0U8uaHFTfGinVsdohFreaOdeuGh2YxVohmfQZxNrOmh9bq1oIXLuaH91/WjleMho8XyQaPiAnWjQhNNologfaZKM+miWkLJoL5Q2aOWX72frm/ZnyJ/+Z32jJ2jTpgxoeKooaN9PtWvbU9drF1c+bLJakWzrXp9s5WJnbL1mR2zKak5saG57bC5yq2yudahs93h7bNF8cmyygHlslISMbG6IpGx+jHFsgJAsbDSU3mvml5VrmJvda2qfPWwroyNsl6bFa0yq7GvPT1hvEFRTb7RXm28EWwlw2V70b+Jiu2+sZsJvnGrGb0xu4G83cgNw53UCcFV53m80fdhv0oDXb3OE5G+NiPFvqYy5b3+Qcm81lCFv1JcNb1Gbbm8jn+Fv+qLLb4mmoW9QqsRvnk8rcxNUJnMhWIFzJVvUc5VekXMBYydzy2Zoc5tqjHM2bnxzL3KPc+Z1dXNteSxzXn0sc/uAOnOhhGlzz4iic66MenNikF5zDpT6cpiX2XIsmylzQJ+McxujfnObplhzXqpsc4pPO3cSVGB3GliIdzhbgXePXoN39mImd8dmcXeXao13N24+dxZyUXeodTV3XXnydml9Q3cIgTV34oT2dg+JGXemjCV3S5CDd/iTVXdfl812S5v1dsWfH3dZo/d2lKbZdlGq83aTT0x7+1NZe89XIXtpW9168V78evJi1Hq6ZjV7k2ple0luNnsTci97SXXbeht5sXp8fY97CIG5e/GE6Ho7idZ6r4zVekCQOnv8k2p7NZeCeoObnnoSoMh6aKOpen6mp3pIqst6hE/sfuBT536LV79+ZVuDfhNfjX7gYph+p2bafoVqCH9IbiZ/KHIlf0p1kH4VeY1+en1BfxCBfX/thPJ+A4mufmOMqX4SkM5+35O6fhWXLH5ym0t++J9jfnajX36opoR+ZqqpfnxPI4LNUxuCgFcWgilbDIL2XviB2WL3gaZmD4J2ajSCQW5VghRyY4K+dTuCmnlUgnx9hYIVgZGC34RXgqeIJoJKjBSCCZD2gdCT0oFQl+SBQZsTgmifFoIYoyOCkKZDgniqTIJ0T6qFsFOdhWZXlIUEW4yF0F6FhblieIWTZpeFamrJhTxu8oUAcgyGvnX+had5BIZtfQ2GCYEOhtqE94WZiNuFYIy8hRuQjIXRk5aFcpfDhTGbzYUEn7mFrqLIhUam5YVhquuFYk92iY1TZIk6V1uJ4VpPiYhePolmYiqJdGZciXRqxYk/bgyK+HERiq516ol/edGJPX3Oid2A1InNhM+JooipiXaMhoktkGGJ3pNriZ6XlIlbm6aJBZ+SiZmilIkspqaJTKqviUtPQY1qUy6ND1ckjZlaAo0WXs6MC2K+jIFm+YzUapqNV27MjT5xho2WdEmNlHhhjZR8gI1fgIiNW4SPjfeHXo3/iwiNBJDyjPSTCY32lyaNvZtGjS6fXY2iol6NKqZrjUGqdo1FT9mQR1PbkNlWzZAzWpGQ1l2BkBdiwZDkZmCRFWu/kV5uZ5GicKGQu3Lvj+t14Y/OeXqQqX3XkAmD+5BihxiRk4vNkBWQzpAQlAuREJgVkfybA5FynwmRvKIUkTqmHJEyqhuRPU+BlCxTepSsVmeUJlpRlANekpSvYkGVPGfVlSVrv5W1bkaVqHGklC90NJQhdz2UXHp1lEh+npTgg7iUkIislNGMXZTfkH6UcpThlCOYCpX2m+CUep+/lO6ivJRmpsCUSarClCpPGJgXUxSYtFYXmIZaMpipXqWYNWNymVVnqpk6a3aZWm8PmWJz0JhjdqWYCnldmNZ8KZgXgS+Y+4X9l7GKhJfcjj+XQZKDl1SVCph0mFiY+JtJmIKfQJgUo0GYj6ZHmGmqSJgcTwicEVMMnMpWI5zQWlmc+V7AnBxjK503Z3CdV2tWnfxvGJ0KdAidE3fJnLt6TJy6fxKcMYPem5qHZpt8jLeaXJCImoGTx5r4lWabxJjRmxac9ZucnwScN6MPnLSmEpyQqhCc'), c => c.charCodeAt(0)).buffer), v => v / 65535);
+  const drawPhoto = shape(grid(1, 1), grid(1, 1), 1, 1), drawMark = shape(grid(24, 20), print, 24, 20);
 
   const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -406,18 +362,15 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   stage.append(canvas);
   spot.after(stage);
 
-  // ----- The shirt and the lamp follow the pointer a little; dragging turns the shirt further -----
-  let turn = 0, tip = 0, aim = 0, aimTip = 0, lampX = 0, lampY = 0, grab = null, touched = -9999, seen = true, running = false;
-  const limit = (v, m) => m * Math.tanh(v / m);
+  // ----- The light and the photo follow the pointer a little -----
+  let lampX = 0, lampY = 0, aimX = 0, aimY = 0, touched = -9999, seen = true, running = false;
   hero.addEventListener('pointermove', e => {
-    if (!grab && e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse') return;
     const b = hero.getBoundingClientRect();
-    aim = grab ? limit(grab.from + (e.clientX - grab.x) / spot.offsetWidth * 1.1, .42) : ((e.clientX - b.left) / b.width - .6) * .34;
-    aimTip = ((e.clientY - b.top) / b.height - .5) * .12;
+    aimX = ((e.clientX - b.left) / b.width - .7) * 1.6;
+    aimY = (.45 - (e.clientY - b.top) / b.height) * 1.2;
     touched = performance.now();
   });
-  hero.addEventListener('pointerdown', e => { if (!intro && !e.target.closest('a,button')) grab = { x: e.clientX, from: turn }; });
-  ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { grab = null; }));
 
   // ----- Intro -----
   let began = 0;
@@ -428,51 +381,50 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   }
   const ease = (t, a, b) => { const k = Math.min(Math.max((t - a) / (b - a), 0), 1); return k * k * k * (k * (k * 6 - 15) + 10); };
   const mix = (a, b, k) => a + (b - a) * k;
-  const LOGO = [.5, .290]; // middle of the back logo on the shirt
+  const LOGO = [.4945, .4649 / 1.111]; // middle of the print in the photo
 
   const frame = now => {
     if (!seen || document.hidden) { running = false; return; }
     const dpr = Math.min(devicePixelRatio, 2), W = canvas.clientWidth, H = canvas.clientHeight;
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-    const s = stage.getBoundingClientRect(), b = spot.getBoundingClientRect();
-    const full = b.height, home = [b.left + b.width * LOGO[0] - s.left - W / 2, H / 2 - (b.top + b.height * LOGO[1] - s.top)]; // where the logo ends up
-    let scale = full, x = home[0], y = home[1], lit = 1, print = 1, room = 1, extra = 0;
+    const s = stage.getBoundingClientRect(), b = spot.getBoundingClientRect(), full = b.width;
+    const home = [b.left + b.width * LOGO[0] - s.left - W / 2, H / 2 - (b.top + b.height * LOGO[1] - s.top)]; // where the print ends up
+    let scale = full, x = home[0], y = home[1], lay = 1, lit = 1, print = 0, dim = 1;
     if (intro) {
       began ||= now;
       const t = (now - began) / 1000;
-      const out = ease(t, 1.3, 3.2), move = ease(t, 3, 4.4);
-      const close = Math.min(W * .62, H * .78) / .385;
-      scale = Math.exp(mix(Math.log(close * mix(.94, 1, ease(t, 0, 1.3))), Math.log(full), out));
+      const out = ease(t, 1.5, 3.6), move = ease(t, 3.1, 4.6);
+      const close = Math.min(W * .62, H * .78) / .3538;
+      scale = Math.exp(mix(Math.log(close * mix(.9, 1.04, ease(t, 0, 1.9))), Math.log(full), out));
       x = home[0] * move;
       y = home[1] * move;
       print = ease(t, .1, .9);
-      lit = ease(t, 1.35, 2.9);
-      room = ease(t, 1.9, 3.7);
-      extra = Math.sin(ease(t, 1.6, 4.5) * Math.PI * 2) * -.2;
-      lampX = mix(-.9, 0, ease(t, 1.3, 3.6)); // the lamp swings in as the room comes up
-      if (t > 3.85) endIntro();
-      if (t > 4.5) { intro = false; touched = -9999; }
+      lay = ease(t, .7, 1.45); // the flat logo takes the shape of the print, so the two match when the photo appears
+      lit = ease(t, 1.4, 3.1);
+      dim = ease(t, 3.1, 4.7);
+      if (t > 3.95) endIntro();
+      if (t > 4.7) { intro = false; touched = -9999; }
+    } else {
+      const idle = now - touched > 2500;
+      lampX += ((idle ? Math.sin(now / 3700) * .3 : aimX) - lampX) * .04;
+      lampY += ((idle ? 0 : aimY) - lampY) * .04;
+      x -= lampX * 7;
+      y -= lampY * 7;
     }
-    const idle = !grab && now - touched > 2500;
-    const tx = intro ? extra : idle ? Math.sin(now / 2600) * .13 : aim, ty = idle || intro ? 0 : aimTip;
-    turn = intro ? tx : turn + (tx - turn) * (idle ? .025 : .09);
-    tip += (ty - tip) * .06;
-    if (!intro) { lampX += ((idle ? Math.sin(now / 3700) * .25 : aim * 2.4) - lampX) * .04; lampY += ((idle ? 0 : -aimTip * 5) - lampY) * .04; }
-    [[wall, drawWall], [cloth, drawCloth], [mark, drawMark]].forEach(([p, draw]) => {
+    [[photo, drawPhoto], [mark, drawMark]].forEach(([p, draw]) => {
       gl.useProgram(p.program);
       gl.uniform2f(p.at.size, W, H);
+      gl.uniform2f(p.at.pixels, w, h);
       gl.uniform2f(p.at.at, x, y);
-      gl.uniform2f(p.at.focus, ...LOGO);
-      gl.uniform2f(p.at.turn, turn, tip);
       gl.uniform2f(p.at.lamp, lampX, lampY);
       gl.uniform1f(p.at.scale, scale);
+      gl.uniform1f(p.at.lay, lay);
       gl.uniform1f(p.at.lit, lit);
       gl.uniform1f(p.at.print, print);
-      gl.uniform1f(p.at.room, room);
-      gl.uniform1f(p.at.time, now / 1000 % 3600);
-      if (p === wall) gl.uniform2f(gl.getUniformLocation(p.program, 'fw'), w, h);
-      draw();
+      gl.uniform1f(p.at.dim, dim);
+      gl.uniform1f(p.at.time, now / 1000 % 60);
+      if (p === photo || print) draw();
     });
     hero.classList.add('live');
     requestAnimationFrame(frame);

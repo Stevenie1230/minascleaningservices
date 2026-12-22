@@ -4,11 +4,11 @@ The website for Mina's Cleaning Services. Plain HTML, CSS and JavaScript with no
 
 - `index.html`: all the text, the services and the contact details
 - `styles.css`: colors, type and layout
-- `main.js`: the menu, the before and after sliders, the intro, the dark room and the uniform, the scroll movement and the quote form
+- `main.js`: the menu, the before and after sliders, the intro and the uniform photo, the scroll movement and the quote form
 - `logo.svg`, `favicon.svg`: the logo, traced from a 500 px PNG. Replace them if the original vector file turns up.
 - `images/`: photos. `job-aircraft`, `job-cockpit`, `job-house`, `job-walkway`, `job-restaurant` and `job-tent` come from original files. The other `job-*`, `before-*` and `after-*` photos were captured from the business's Instagram; replace them with the originals under the same names when you have them. `carpet`, `kitchen` and `restroom` are CC0 stock photos, which need no credit. Check the license before adding any other stock photo.
-- The uniform: `images/shirt.webp` is the cloth of the real shirt, taken from a video of it and laid on a slimmer cut, saved as grey tiles (folds, outline, two for the light, depth) that `main.js` lights and turns slightly. `images/shirt-logo.webp` is the logo printed on it. `uniform.webp` is a still picture of it, for browsers without WebGL and visitors who ask for reduced motion.
-- The intro (logo on black, zoom out, a near-black room lights up, shirt moves aside) is in the last part of `main.js`. It plays when the page is opened at the top. To turn it off, remove `" intro"` from the short script at the top of `index.html`.
+- The uniform: `images/shirt.webp` is a photo of the real shirt. The white sheet under it was turned black and the folds were made a little stronger. `main.js` puts one soft light on it. `images/shirt-logo.webp` is the drawn logo of the first seconds, which melts into the print in the photo. Browsers without WebGL and visitors who ask for reduced motion see the photo as it is.
+- The intro (logo on black, zoom out, shirt moves aside) is in the last part of `main.js`. It plays when the page is opened at the top. To turn it off, remove `" intro"` from the short script at the top of `index.html`.
 - `videos/`: short silent clips cut from the original job videos. They play while on screen.
 - The service area map is an SVG in `index.html` (California county shapes, Natural Earth highways) with one circle, 120 miles around downtown Los Angeles. `places.js` lets visitors check a city or ZIP. To change the radius, change `data-miles`, the circle and the text together.
 - Partners: that section in `index.html` is hidden until there are real names. Add the logos and remove `hidden`.
