@@ -12,22 +12,10 @@
 <meta property="og:description" content="Professional cleaning and restoration services you can trust, across Los Angeles County.">
 <meta property="og:image" content="https://minascleaningservices.net/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#010056">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
-<script>
-// Play the intro on the first page view of a visit, unless the visitor prefers less motion
-// or followed a link to a section. The timer removes it if intro.js never loads.
-try {
-  if (!sessionStorage.minasIntro && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    sessionStorage.minasIntro = 1;
-    document.documentElement.classList.add('intro');
-    setTimeout(function () { document.documentElement.classList.remove('intro'); }, 16000);
-  }
-} catch (e) {}
-</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -44,14 +32,6 @@ try {
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
-<div id="intro">
-  <canvas id="intro-glass" aria-hidden="true"></canvas>
-  <div class="frame" aria-hidden="true"></div>
-  <div class="tool" id="tool-small" aria-hidden="true"><i></i><i></i></div>
-  <div class="tool" id="tool-wide" aria-hidden="true"><i></i><i></i></div>
-  <button type="button" class="skip-intro">Skip intro</button>
-</div>
 
 <header class="bar" id="top">
   <div class="wrap bar-in">
@@ -72,79 +52,93 @@ try {
       <div class="hero-text">
         <h1>Professional cleaning &amp; restoration services you can trust</h1>
         <p>Proudly serving TV &amp; film productions, commercial properties, and residential clients with reliable, high-quality cleaning solutions.</p>
-        <div class="pick" role="group" aria-label="What kind of client are you?" hidden>
-          <button type="button" data-client="production" aria-pressed="true"><b>Production</b><span>TV, film and events</span></button>
-          <button type="button" data-client="residential" aria-pressed="false"><b>Residential</b><span>Houses and apartments</span></button>
-          <button type="button" data-client="commercial" aria-pressed="false"><b>Private &amp; commercial</b><span>Offices, venues and private property</span></button>
-        </div>
-        <div class="actions">
-          <a class="btn btn-light" href="#contact">Get a quote</a>
-          <a class="btn btn-ghost" href="tel:+18779406462">Call (877) 940-MINA</a>
-        </div>
+        <div class="actions"><a class="btn" href="#contact">Get a quote</a><a class="btn btn-line" href="tel:+18779406462">Call (877) 940-MINA</a></div>
       </div>
-      <div class="orb" aria-hidden="true">
-        <div class="orb-photos">
-        <img src="images/production.jpg" alt="" data-photo="production" class="on" width="1170" height="1170">
-        <img src="images/residential.jpg" alt="" data-photo="residential" width="1050" height="1050" loading=lazy>
-        <img src="images/commercial.jpg" alt="" data-photo="commercial" width="1050" height="1050" loading=lazy>
-        </div>
+      <div class="hero-photos">
+        <img src="images/room.jpg" alt="Bright white room with a long table and a blue sofa" width="1800" height="1200" fetchpriority="high">
+        <img src="images/set.jpg" alt="Film crew and lights outside a historic building in downtown Los Angeles" width="1500" height="1000" >
       </div>
     </div>
   </section>
 
   <section class="services wrap" id="services">
-    <div class="services-head">
-      <h2>Services</h2>
-      <div class="filter" role="group" aria-label="Show services for" hidden>
-        <button type="button" data-client="all" aria-pressed="true">All</button>
-        <button type="button" data-client="production" aria-pressed="false">Production</button>
-        <button type="button" data-client="residential" aria-pressed="false">Residential</button>
-        <button type="button" data-client="commercial" aria-pressed="false">Private &amp; commercial</button>
-      </div>
-    </div>
-    <ul class="rows" id="rows">
-      <li data-for="production">
-        <h3>On-set &amp; emergency clean-up</h3>
-        <p>Fast, dependable cleaning support when timing matters most.</p>
-        <a href="#contact" data-service="On-set &amp; emergency clean-up" aria-label="Get a quote: On-set &amp; emergency clean-up">Get a quote</a>
+    <h2>Services</h2>
+    <ul class="cards-s">
+      <li>
+        <a href="#contact" data-service="On-set &amp; emergency clean-up">
+          <img src="images/park.jpg" alt="Film crew working under palm trees in a Los Angeles park" width="1200" height="800" loading="lazy">
+          <h3>On-set &amp; emergency clean-up</h3>
+          <p>Fast, dependable cleaning support when timing matters most.</p>
+          <span class="go">Get a quote</span>
+        </a>
       </li>
-      <li data-for="production commercial">
-        <h3>Trash sweeps</h3>
-        <p>Efficient removal of debris to keep properties clean and presentable.</p>
-        <a href="#contact" data-service="Trash sweeps" aria-label="Get a quote: Trash sweeps">Get a quote</a>
+      <li>
+        <a href="#contact" data-service="Trash sweeps">
+          <img src="images/sweeps.jpg" alt="Clear, freshly washed street with cones in front of a Hollywood building" width="1100" height="733" loading="lazy">
+          <h3>Trash sweeps</h3>
+          <p>Efficient removal of debris to keep properties clean and presentable.</p>
+          <span class="go">Get a quote</span>
+        </a>
       </li>
-      <li data-for="production residential commercial">
-        <h3>Pressure &amp; power washing</h3>
-        <p>Safe and effective exterior cleaning for buildings and surfaces. Hot water is available for oil, grease, tire marks and other stubborn substances.</p>
-        <a href="#contact" data-service="Pressure &amp; power washing" aria-label="Get a quote: Pressure &amp; power washing">Get a quote</a>
+      <li>
+        <a href="#contact" data-service="Pressure &amp; power washing">
+          <img src="images/pressure.jpg" alt="Pressure washer cleaning brick paving" width="960" height="640" loading="lazy">
+          <h3>Pressure &amp; power washing</h3>
+          <p>Safe and effective exterior cleaning. Hot water is available for oil, grease, tire marks and other stubborn substances.</p>
+          <span class="go">Get a quote</span>
+        </a>
       </li>
-      <li data-for="production residential commercial">
-        <h3>Window cleaning</h3>
-        <p>Professional window cleaning for clear, spotless results.</p>
-        <a href="#contact" data-service="Window cleaning" aria-label="Get a quote: Window cleaning">Get a quote</a>
+      <li>
+        <a href="#contact" data-service="Window cleaning">
+          <img src="images/windows.jpg" alt="Squeegee pulling water down a window" width="1100" height="733" loading="lazy">
+          <h3>Window cleaning</h3>
+          <p>Professional window cleaning for clear, spotless results.</p>
+          <span class="go">Get a quote</span>
+        </a>
       </li>
-      <li data-for="production residential commercial">
-        <h3>Carpet &amp; upholstery</h3>
-        <p>Professional deep cleaning and sanitizing.</p>
-        <a href="#contact" data-service="Carpet &amp; upholstery" aria-label="Get a quote: Carpet &amp; upholstery">Get a quote</a>
+      <li>
+        <a href="#contact" data-service="Carpet &amp; upholstery">
+          <img src="images/carpet.jpg" alt="Vacuuming a living room floor and rug" width="1100" height="733" loading="lazy">
+          <h3>Carpet &amp; upholstery</h3>
+          <p>Professional deep cleaning and sanitizing.</p>
+          <span class="go">Get a quote</span>
+        </a>
       </li>
-      <li data-for="production commercial">
-        <h3>Restroom attendant</h3>
-        <p>Ensuring facilities remain clean, stocked, and presentable throughout your event.</p>
-        <a href="#contact" data-service="Restroom attendant" aria-label="Get a quote: Restroom attendant">Get a quote</a>
+      <li>
+        <a href="#contact" data-service="Restroom attendant">
+          <img src="images/restroom.jpg" alt="Clean restroom counter with sinks and mirrors" width="1100" height="733" loading="lazy">
+          <h3>Restroom attendant</h3>
+          <p>Ensuring facilities remain clean, stocked, and presentable throughout your event.</p>
+          <span class="go">Get a quote</span>
+        </a>
       </li>
-      <li data-for="residential commercial">
-        <h3>Commercial &amp; residential cleaning</h3>
-        <p>Reliable service tailored to your property's needs.</p>
-        <a href="#contact" data-service="Commercial &amp; residential cleaning" aria-label="Get a quote: Commercial &amp; residential cleaning">Get a quote</a>
+      <li>
+        <a href="#contact" data-service="Commercial &amp; residential cleaning">
+          <img src="images/kitchen.jpg" alt="Spotless white kitchen" width="1100" height="733" loading="lazy">
+          <h3>Commercial &amp; residential cleaning</h3>
+          <p>Reliable service tailored to your property's needs.</p>
+          <span class="go">Get a quote</span>
+        </a>
       </li>
     </ul>
   </section>
 
+  <section class="who" id="who">
+    <div class="wrap">
+      <h2>Who we clean for</h2>
+      <ul class="who-list">
+        <li><a href="#contact" data-client="production"><img src="images/backlot.jpg" alt="Production truck and crew setting up in Hollywood" width="1200" height="800" loading="lazy"><h3>Productions</h3><span>TV, film and events</span></a></li>
+        <li><a href="#contact" data-client="residential"><img src="images/home.jpg" alt="Bright living room with a blue sofa" width="1500" height="1000" loading="lazy"><h3>Residential</h3><span>Houses and apartments</span></a></li>
+        <li><a href="#contact" data-client="commercial"><img src="images/office.jpg" alt="White meeting room with a long table" width="1100" height="733" loading="lazy"><h3>Private &amp; commercial</h3><span>Offices, venues and private property</span></a></li>
+      </ul>
+    </div>
+  </section>
+
   <section class="film" id="production">
     <div class="wrap film-in">
-      <h2>Trusted by TV &amp; film productions</h2>
+      <img src="images/crew.jpg" alt="Film lights and crew outside a historic downtown Los Angeles building" width="1400" height="933" loading="lazy">
       <div>
+        <h2>Trusted by TV &amp; film productions</h2>
         <p>We are proud to support the TV and film industry, where professionalism, efficiency, and reliability are essential.</p>
         <p>We understand the fast-paced environment of production sets and work closely with crews to ensure locations remain clean, safe, and ready for work. Our team is dependable, responsive, and committed to meeting the high standards required in production environments.</p>
       </div>
@@ -171,6 +165,8 @@ try {
       </div>
     </div>
   </section>
+
+  <div class="la"><img src="images/la.jpg" alt="Downtown Los Angeles skyline seen from Griffith Observatory" width="1800" height="692" loading="lazy"></div>
 
   <section class="quote" id="contact">
     <div class="wrap quote-in">
@@ -237,13 +233,21 @@ try {
   <div class="wrap foot">
     <img src="logo.svg" alt="" width="102" height="84" loading="lazy">
     <p>© 2026 Mina's Cleaning Services<br>Los Angeles County</p>
-    <button type="button" class="replay" id="replay">Replay intro</button>
     <details class="credits"><summary>Photo credits</summary>
+      <p>Stock photos, cropped and lightly brightened.</p>
       <ul>
-        <li>Production photo: <a href="https://commons.wikimedia.org/wiki/File:Farmers_and_Merchants_Bank_film_shoot,_Los_Angeles.jpg">film shoot, downtown Los Angeles</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, cropped</li>
-        <li>Residential photo: <a href="https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg">living room</a> by Jarosław Ceborski, CC0, cropped</li>
-        <li>Commercial photo: <a href="https://commons.wikimedia.org/wiki/File:Minimalist_meeting_room_(Unsplash).jpg">meeting room</a> by Breather, CC0, cropped</li>
-        <li>View in the intro: <a href="https://commons.wikimedia.org/wiki/File:Downtown_Los_Angeles_and_110_freeway.jpg">downtown Los Angeles and the 110 freeway</a> by Camiloarenivar, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, brightened and cropped</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:White_minimal_interior_(Unsplash).jpg">Bright white room</a> by Breather, CC0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg">Living room</a> by Jarosław Ceborski, CC0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Kitchen_(Unsplash).jpg">Kitchen</a> by Naomi Hébert, CC0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Stylish_meeting_room_(Unsplash).jpg">Meeting room</a> by Breather, CC0</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Farmers_and_Merchants_Bank_film_shoot,_Los_Angeles.jpg">Film shoot, downtown Los Angeles</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:On_location_at_MacArthur_Park_1.jpg">Film crew in the park</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Setting_up_a_shoot_at_the_Hollywood_Athletic_Club.jpg">Hollywood street</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Driveway-Cleaning-1-1.jpg">Pressure washing</a> by Cvcuk, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Cleaning_windows.jpg">Window cleaning</a> by Andrés Nieto Porras, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Person_cleaning_living_room_floor_with_vacuum_cleaner_in_modern_home.jpg">Vacuuming</a> by Nenad Stojković, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Mirrors_and_washbasins_in_public_male_toilet_at_Trondheim_Airport_Værnes,_Norway,_2018-03-05_IMG_5499.jpg">Restroom</a> by Wolfmann, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Skyline_of_Los_Angeles_from_Griffith_Observatory_dllu.jpg">Los Angeles skyline</a> by Daniel L. Lu, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
       </ul>
     </details>
   </div>
@@ -254,6 +258,5 @@ try {
   <a class="btn" href="#contact">Get a quote</a>
 </div>
 <script src="main.js" defer></script>
-<script src="intro.js" defer></script>
 </body>
 </html>

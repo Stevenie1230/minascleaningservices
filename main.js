@@ -1,23 +1,5 @@
-// Everything here keys off one choice: which kind of client is visiting.
-// data-client="production | residential | commercial" (plus "all" in the services list).
+// The quote form adapts to who is asking: data-client / data-key = production | residential | commercial.
 const form = document.getElementById('quote-form');
-const rows = document.getElementById('rows');
-const pick = document.querySelector('.pick');
-const filter = document.querySelector('.filter');
-const press = (group, key) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.client === key));
-
-function setHero(key) {
-  press(pick, key);
-  document.querySelectorAll('[data-photo]').forEach(i => i.classList.toggle('on', i.dataset.photo === key));
-}
-
-function setRows(key) {
-  press(filter, key);
-  [...rows.children].forEach(li => { li.hidden = key !== 'all' && !li.dataset.for.split(' ').includes(key); });
-  rows.classList.remove('changed');
-  void rows.offsetWidth; // restart the fade
-  rows.classList.add('changed');
-}
 
 function setForm(key) {
   form.querySelector(`[data-key="${key}"]`).checked = true;
@@ -28,18 +10,9 @@ function setForm(key) {
   });
 }
 
-pick.hidden = filter.hidden = false;
-pick.addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (b) { setHero(b.dataset.client); setRows(b.dataset.client); setForm(b.dataset.client); }
-});
-filter.addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  setRows(b.dataset.client);
-  if (b.dataset.client !== 'all') { setHero(b.dataset.client); setForm(b.dataset.client); }
-});
 form.addEventListener('change', e => { if (e.target.name === 'Client') setForm(e.target.dataset.key); });
+
+document.querySelectorAll('a[data-client]').forEach(a => a.addEventListener('click', () => setForm(a.dataset.client)));
 
 // "Get a quote" next to a service ticks that service. If the chosen client type
 // doesn't include it, switch to one that does.
