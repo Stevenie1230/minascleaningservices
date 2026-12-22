@@ -12,8 +12,9 @@
 <meta property="og:description" content="Professional cleaning and restoration services you can trust, across Los Angeles County.">
 <meta property="og:image" content="https://minascleaningservices.net/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#010056">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
@@ -35,36 +36,40 @@
 
 <header class="bar" id="top">
   <div class="wrap bar-in">
-    <a class="logo" href="#top"><img src="favicon.svg" alt="" width="36" height="36"><span>Mina's <span class="logo-rest">Cleaning Services</span></span></a>
+    <a class="logo" href="#top"><img src="logo.svg" alt="Mina's Cleaning Services" width="102" height="84"></a>
     <nav aria-label="Main">
       <a href="#services">Services</a>
       <a href="#production">TV &amp; Film</a>
       <a href="#about">About</a>
-      <a href="#contact">Contact</a>
     </nav>
     <a class="bar-phone" href="tel:+18779406462">(877) 940-6462</a>
-    <a class="btn bar-btn" href="#contact">Request a quote</a>
+    <a class="btn bar-btn" href="#contact">Get a quote</a>
   </div>
 </header>
 
 <main id="main">
   <section class="hero">
     <div class="wrap hero-in">
-      <h1>Professional cleaning &amp; restoration services you can trust</h1>
-      <div class="hero-side">
+      <div class="hero-text">
+        <h1>Professional cleaning &amp; restoration services you can trust</h1>
         <p>Proudly serving TV &amp; film productions, commercial properties, and residential clients with reliable, high-quality cleaning solutions.</p>
-        <a class="btn" href="#contact">Request a quote</a>
+        <div class="pick" role="group" aria-label="What kind of client are you?" hidden>
+          <button type="button" data-client="production" aria-pressed="true"><b>Production</b><span>TV, film and events</span></button>
+          <button type="button" data-client="residential" aria-pressed="false"><b>Residential</b><span>Houses and apartments</span></button>
+          <button type="button" data-client="commercial" aria-pressed="false"><b>Private &amp; commercial</b><span>Offices, venues and private property</span></button>
+        </div>
+        <div class="actions">
+          <a class="btn btn-light" href="#contact">Get a quote</a>
+          <a class="btn btn-ghost" href="tel:+18779406462">Call (877) 940-MINA</a>
+        </div>
       </div>
-    </div>
-    <div class="panels wrap">
-      <a class="panel" href="#services" data-show="production">
-        <img src="images/production.jpg" alt="" width="1600" height="1192">
-        <span class="panel-text"><b>Production</b><span>TV, film and events</span></span>
-      </a>
-      <a class="panel" href="#services" data-show="private">
-        <img src="images/private.jpg" alt="" width="1600" height="1067">
-        <span class="panel-text"><b>Private</b><span>Commercial and residential</span></span>
-      </a>
+      <div class="orb" aria-hidden="true">
+        <div class="orb-photos">
+        <img src="images/production.jpg" alt="" data-photo="production" class="on" width="1170" height="1170">
+        <img src="images/residential.jpg" alt="" data-photo="residential" width="1050" height="1050" loading=lazy>
+        <img src="images/commercial.jpg" alt="" data-photo="commercial" width="1050" height="1050" loading=lazy>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -72,47 +77,48 @@
     <div class="services-head">
       <h2>Services</h2>
       <div class="filter" role="group" aria-label="Show services for" hidden>
-        <button type="button" data-filter="all" aria-pressed="true">All services</button>
-        <button type="button" data-filter="production" aria-pressed="false">Production</button>
-        <button type="button" data-filter="private" aria-pressed="false">Private</button>
+        <button type="button" data-client="all" aria-pressed="true">All</button>
+        <button type="button" data-client="production" aria-pressed="false">Production</button>
+        <button type="button" data-client="residential" aria-pressed="false">Residential</button>
+        <button type="button" data-client="commercial" aria-pressed="false">Private &amp; commercial</button>
       </div>
     </div>
     <ul class="rows" id="rows">
-        <li data-for="production">
-          <h3>On-set &amp; emergency clean-up</h3>
-          <p>Fast, dependable cleaning support when timing matters most.</p>
-          <a href="#contact" data-service="On-set &amp; emergency clean-up" aria-label="Request a quote: On-set &amp; emergency clean-up">Request a quote</a>
-        </li>
-        <li data-for="production private">
-          <h3>Trash sweeps</h3>
-          <p>Efficient removal of debris to keep properties clean and presentable.</p>
-          <a href="#contact" data-service="Trash sweeps" aria-label="Request a quote: Trash sweeps">Request a quote</a>
-        </li>
-        <li data-for="production private">
-          <h3>Pressure &amp; power washing</h3>
-          <p>Safe and effective exterior cleaning for buildings and surfaces. Hot water is available for oil, grease, tire marks and other stubborn substances.</p>
-          <a href="#contact" data-service="Pressure &amp; power washing" aria-label="Request a quote: Pressure &amp; power washing">Request a quote</a>
-        </li>
-        <li data-for="production private">
-          <h3>Window cleaning</h3>
-          <p>Professional window cleaning for clear, spotless results.</p>
-          <a href="#contact" data-service="Window cleaning" aria-label="Request a quote: Window cleaning">Request a quote</a>
-        </li>
-        <li data-for="production private">
-          <h3>Carpet &amp; upholstery</h3>
-          <p>Professional deep cleaning and sanitizing.</p>
-          <a href="#contact" data-service="Carpet &amp; upholstery" aria-label="Request a quote: Carpet &amp; upholstery">Request a quote</a>
-        </li>
-        <li data-for="production">
-          <h3>Restroom attendant</h3>
-          <p>Ensuring facilities remain clean, stocked, and presentable throughout your event.</p>
-          <a href="#contact" data-service="Restroom attendant" aria-label="Request a quote: Restroom attendant">Request a quote</a>
-        </li>
-        <li data-for="private">
-          <h3>Commercial &amp; residential cleaning</h3>
-          <p>Reliable service tailored to your property's needs.</p>
-          <a href="#contact" data-service="Commercial &amp; residential cleaning" aria-label="Request a quote: Commercial &amp; residential cleaning">Request a quote</a>
-        </li>
+      <li data-for="production">
+        <h3>On-set &amp; emergency clean-up</h3>
+        <p>Fast, dependable cleaning support when timing matters most.</p>
+        <a href="#contact" data-service="On-set &amp; emergency clean-up" aria-label="Get a quote: On-set &amp; emergency clean-up">Get a quote</a>
+      </li>
+      <li data-for="production commercial">
+        <h3>Trash sweeps</h3>
+        <p>Efficient removal of debris to keep properties clean and presentable.</p>
+        <a href="#contact" data-service="Trash sweeps" aria-label="Get a quote: Trash sweeps">Get a quote</a>
+      </li>
+      <li data-for="production residential commercial">
+        <h3>Pressure &amp; power washing</h3>
+        <p>Safe and effective exterior cleaning for buildings and surfaces. Hot water is available for oil, grease, tire marks and other stubborn substances.</p>
+        <a href="#contact" data-service="Pressure &amp; power washing" aria-label="Get a quote: Pressure &amp; power washing">Get a quote</a>
+      </li>
+      <li data-for="production residential commercial">
+        <h3>Window cleaning</h3>
+        <p>Professional window cleaning for clear, spotless results.</p>
+        <a href="#contact" data-service="Window cleaning" aria-label="Get a quote: Window cleaning">Get a quote</a>
+      </li>
+      <li data-for="production residential commercial">
+        <h3>Carpet &amp; upholstery</h3>
+        <p>Professional deep cleaning and sanitizing.</p>
+        <a href="#contact" data-service="Carpet &amp; upholstery" aria-label="Get a quote: Carpet &amp; upholstery">Get a quote</a>
+      </li>
+      <li data-for="production commercial">
+        <h3>Restroom attendant</h3>
+        <p>Ensuring facilities remain clean, stocked, and presentable throughout your event.</p>
+        <a href="#contact" data-service="Restroom attendant" aria-label="Get a quote: Restroom attendant">Get a quote</a>
+      </li>
+      <li data-for="residential commercial">
+        <h3>Commercial &amp; residential cleaning</h3>
+        <p>Reliable service tailored to your property's needs.</p>
+        <a href="#contact" data-service="Commercial &amp; residential cleaning" aria-label="Get a quote: Commercial &amp; residential cleaning">Get a quote</a>
+      </li>
     </ul>
   </section>
 
@@ -128,7 +134,7 @@
 
   <section class="about" id="about">
     <div class="wrap about-in">
-      <img src="images/about.jpg" alt="" width="1400" height="1050" loading="lazy">
+      <img src="logo.svg" alt="" width="360" height="296" loading="lazy">
       <div>
         <h2>Our story</h2>
         <p>Mina's Cleaning Services is a family-owned professional cleaning and restoration company built on trust, hard work, and pride in what we do. We started with a simple goal: to provide reliable, high-quality cleaning services that clients can depend on every time.</p>
@@ -153,36 +159,51 @@
         <h2>Need professional cleaning services?</h2>
         <p>Contact us today for reliable, professional service you can trust. For emergency clean-up, please call.</p>
         <dl>
-          <div><dt>Phone</dt><dd><a href="tel:+18779406462">(877) 940-6462</a><span>(877) 940-MINA</span></dd></div>
+          <div><dt>Phone</dt><dd><a href="tel:+18779406462">(877) 940-6462</a></dd></div>
           <div><dt>Email</dt><dd><a href="mailto:minascleaningservices19@gmail.com">minascleaningservices19<wbr>@gmail.com</a></dd></div>
           <div><dt>Service area</dt><dd>Los Angeles County</dd></div>
         </dl>
       </div>
+
       <form id="quote-form" action="mailto:minascleaningservices19@gmail.com" method="post" enctype="text/plain">
-        <div class="two">
-          <label>Your name <input name="Name" autocomplete="name" required></label>
-          <label>Phone number <input name="Phone" type="tel" autocomplete="tel" required></label>
-        </div>
-        <div class="two">
-          <label>Service
-            <select name="Service" required>
-              <option value="">Choose one</option>
-              <option>On-set &amp; emergency clean-up</option>
-              <option>Trash sweeps</option>
-              <option>Pressure &amp; power washing</option>
-              <option>Window cleaning</option>
-              <option>Carpet &amp; upholstery</option>
-              <option>Restroom attendant</option>
-              <option>Commercial &amp; residential cleaning</option>
-              <option>More than one of these</option>
-              <option>Something else</option>
-            </select></label>
-          <label>City <input name="City" autocomplete="address-level2" required></label>
-        </div>
-        <label>Tell us about the job <span class="opt">(optional)</span>
-          <textarea name="Details" rows="4" placeholder="Size of the space, when you need it, anything we should know"></textarea></label>
-        <button class="btn" type="submit">Prepare my request</button>
-        <p class="note">This opens your email app with everything filled in. Press send there to reach us.</p>
+        <fieldset>
+          <legend>Who is it for?</legend>
+          <div class="cards">
+            <label><input type="radio" name="Client" value="Production" data-key="production" checked><span><b>Production</b><small>TV, film and events</small></span></label>
+            <label><input type="radio" name="Client" value="Residential" data-key="residential"><span><b>Residential</b><small>Houses and apartments</small></span></label>
+            <label><input type="radio" name="Client" value="Private &amp; commercial" data-key="commercial"><span><b>Private &amp; commercial</b><small>Offices, venues and private property</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>What do you need? <span class="opt">Choose any</span></legend>
+          <div class="chips">
+            <label data-for="production"><input type="checkbox" name="Services" value="On-set &amp; emergency clean-up"><span>On-set &amp; emergency clean-up</span></label>
+            <label data-for="production commercial"><input type="checkbox" name="Services" value="Trash sweeps"><span>Trash sweeps</span></label>
+            <label data-for="production residential commercial"><input type="checkbox" name="Services" value="Pressure &amp; power washing"><span>Pressure &amp; power washing</span></label>
+            <label data-for="production residential commercial"><input type="checkbox" name="Services" value="Window cleaning"><span>Window cleaning</span></label>
+            <label data-for="production residential commercial"><input type="checkbox" name="Services" value="Carpet &amp; upholstery"><span>Carpet &amp; upholstery</span></label>
+            <label data-for="production commercial"><input type="checkbox" name="Services" value="Restroom attendant"><span>Restroom attendant</span></label>
+            <label data-for="residential commercial"><input type="checkbox" name="Services" value="Commercial &amp; residential cleaning"><span>Commercial &amp; residential cleaning</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Where and when?</legend>
+          <div class="two">
+            <label>City or address <input name="Location" autocomplete="address-level2" required></label>
+            <label>Date <span class="opt">(optional)</span> <input name="Date" placeholder="A date, or weekly"></label>
+          </div>
+          <label id="show-field">Production name <span class="opt">(optional)</span> <input name="Production"></label>
+          <label>Anything else? <span class="opt">(optional)</span> <textarea name="Details" rows="3" placeholder="Size of the space, access, parking"></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>How do we reach you?</legend>
+          <div class="two">
+            <label>Your name <input name="Name" autocomplete="name" required></label>
+            <label>Phone number <input name="Phone" type="tel" autocomplete="tel" required></label>
+          </div>
+        </fieldset>
+        <button class="btn" type="submit">Continue to email</button>
+        <p class="note">Your email app opens with this request filled in. Press send there to reach us.</p>
         <div class="after" id="after" role="status" tabindex="-1" hidden>
           <p><b>One more step: press send in your email app.</b> If it didn't open, copy your request and email it to minascleaningservices19@gmail.com, or call (877) 940-6462.</p>
           <pre id="after-text"></pre>
@@ -195,16 +216,22 @@
 
 <footer>
   <div class="wrap foot">
-    <p>© 2026 Mina's Cleaning Services, Los Angeles County</p>
+    <img src="logo.svg" alt="" width="102" height="84" loading="lazy">
+    <p>© 2026 Mina's Cleaning Services<br>Los Angeles County</p>
     <details class="credits"><summary>Photo credits</summary>
       <ul>
-        <li>Production: <a href="https://commons.wikimedia.org/wiki/File:Farmers_and_Merchants_Bank_film_shoot,_Los_Angeles.jpg">film shoot, downtown Los Angeles</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, cropped</li>
-        <li>Private: <a href="https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg">living room</a> by Jarosław Ceborski, CC0</li>
-        <li>About: <a href="https://commons.wikimedia.org/wiki/File:Minimalist_meeting_room_(Unsplash).jpg">meeting room</a> by Breather, CC0</li>
+        <li>Production photo: <a href="https://commons.wikimedia.org/wiki/File:Farmers_and_Merchants_Bank_film_shoot,_Los_Angeles.jpg">film shoot, downtown Los Angeles</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, cropped</li>
+        <li>Residential photo: <a href="https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg">living room</a> by Jarosław Ceborski, CC0, cropped</li>
+        <li>Commercial photo: <a href="https://commons.wikimedia.org/wiki/File:Minimalist_meeting_room_(Unsplash).jpg">meeting room</a> by Breather, CC0, cropped</li>
       </ul>
     </details>
   </div>
 </footer>
+
+<div class="callbar">
+  <a class="btn btn-line" href="tel:+18779406462">Call</a>
+  <a class="btn" href="#contact">Get a quote</a>
+</div>
 <script src="main.js" defer></script>
 </body>
 </html>
