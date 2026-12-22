@@ -3,8 +3,7 @@
 The website for Mina's Cleaning Services. Plain HTML, CSS and JavaScript with nothing to build: GitHub Pages serves these files as they are.
 
 - `index.html`: all the text, the services and the contact details
-- `styles.css`: colors, type and layout. `--turn` sets the big rounded corner on each colored band
-- `fonts/`: Archivo Expanded for headings, Instrument Sans for text (both open licenses)
+- `styles.css`: colors, type and layout
 - `main.js`: the menu, the before and after sliders, the scroll movement and the quote form
 - `logo.svg`, `favicon.svg`: the logo, traced from a 500 px PNG. Replace them if the original vector file turns up.
 - `images/`: photos. `job-aircraft`, `job-cockpit`, `job-house`, `job-walkway`, `job-restaurant` and `job-tent` come from original files. The other `job-*`, `before-*` and `after-*` photos were captured from the business's Instagram; replace them with the originals under the same names when you have them. `carpet`, `kitchen` and `restroom` are CC0 stock photos, which need no credit. Check the license before adding any other stock photo.

@@ -10,12 +10,6 @@ menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')
 menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
 
-// ---------- The bar turns white once the page moves ----------
-const bar = document.querySelector('.bar');
-const onScroll = () => bar.classList.toggle('stuck', scrollY > 40);
-addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
 // ---------- Before and after sliders ----------
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.ba').forEach(box => {
@@ -49,20 +43,6 @@ document.querySelectorAll('.ba').forEach(box => {
   }, { threshold: .45 }).observe(box);
 });
 
-// ---------- The About line washes from pale to navy as you scroll ----------
-const wash = document.querySelector('.wash');
-if (!still) {
-  wash.innerHTML = wash.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
-  const words = [...wash.children];
-  const paint = () => {
-    const box = wash.getBoundingClientRect();
-    const done = (innerHeight * .9 - box.top) / (innerHeight * .35 + box.height);
-    words.forEach((w, i) => w.classList.toggle('on', i / words.length < done));
-  };
-  addEventListener('scroll', paint, { passive: true });
-  paint();
-}
-
 // ---------- Sections rise in on scroll ----------
 const rise = new IntersectionObserver(seen => seen.forEach(s => {
   if (!s.isIntersecting) return;
@@ -93,11 +73,7 @@ document.querySelectorAll('.clip').forEach(box => {
 // ---------- The services photo follows the service you point at ----------
 const photos = document.querySelectorAll('.services-photo img');
 document.querySelectorAll('[data-photo]').forEach(a => ['mouseenter', 'focus'].forEach(ev => a.addEventListener(ev, () => {
-  const next = photos[a.dataset.photo], now = document.querySelector('.services-photo .on');
-  if (next === now) return;
-  photos.forEach(p => p.classList.remove('was'));
-  now.classList.replace('on', 'was'); // stays underneath while the next one opens over it
-  next.classList.add('on');
+  photos.forEach((p, i) => p.classList.toggle('on', i === +a.dataset.photo));
 })));
 
 // ---------- Service area map: check a city or ZIP against the radius ----------
