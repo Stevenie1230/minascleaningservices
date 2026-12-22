@@ -39,40 +39,23 @@
   });
 })();
 
-// ---------- Production / Private tabs ----------
+// ---------- Service filter: all, production or private ----------
 (() => {
-  const list = document.querySelector('.tabs');
-  const tabs = [...list.querySelectorAll('[role=tab]')];
-  list.hidden = false;
+  const bar = document.querySelector('.filter');
+  const buttons = [...bar.querySelectorAll('button')];
+  const list = document.getElementById('rows');
+  bar.hidden = false;
 
   function show(name) {
-    tabs.forEach(t => {
-      const on = t.id === `tab-${name}`;
-      t.setAttribute('aria-selected', on);
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === name));
+    [...list.children].forEach(li => {
+      li.hidden = name !== 'all' && !li.dataset.for.split(' ').includes(name);
     });
+    list.classList.remove('changed');
+    void list.offsetWidth; // restart the fade
+    list.classList.add('changed');
   }
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t.getAttribute('aria-controls')));
-    t.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      const next = tabs[(i + 1) % tabs.length];
-      show(next.getAttribute('aria-controls'));
-      next.focus();
-    });
-  });
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.filter)));
+  // The two photos at the top open the list already filtered.
   document.querySelectorAll('[data-show]').forEach(a => a.addEventListener('click', () => show(a.dataset.show)));
-
-  // Links straight to #production or #private open the right tab.
-  const fromHash = () => {
-    const id = location.hash.slice(1);
-    if (id === 'production' || id === 'private') {
-      show(id);
-      document.getElementById('services').scrollIntoView();
-    }
-  };
-  show('production');
-  fromHash();
-  addEventListener('hashchange', fromHash);
 })();

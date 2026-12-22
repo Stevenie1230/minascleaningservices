@@ -7,15 +7,14 @@
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{margin:0;font:400 1.0625rem/1.6 var(--font);color:var(--ink);background:var(--white)}
-h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0;padding:0}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
 ul,ol{list-style:none}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit;text-underline-offset:.2em}
-h1,h2,h3,h4{font-weight:600;text-wrap:balance}
+h1,h2,h3{font-weight:600;text-wrap:balance}
 h1{font-size:clamp(2.35rem,4.6vw,3.9rem);line-height:1.06;letter-spacing:-.025em}
 h2{font-size:clamp(1.9rem,3vw,2.6rem);line-height:1.12;letter-spacing:-.02em}
 h3{font-size:1.35rem;line-height:1.3;letter-spacing:-.01em}
-h4{font-size:1.15rem;line-height:1.35}
 p{text-wrap:pretty}
 [hidden]{display:none!important}
 .wrap{width:min(100% - 2.5rem,75rem);margin-inline:auto}
@@ -53,39 +52,29 @@ p{text-wrap:pretty}
 .services{padding-block:clamp(4rem,8vw,7rem)}
 .services-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1.25rem;border-bottom:1px solid var(--line)}
 .services-head h2{padding-bottom:1.25rem}
-.tabs{display:flex;gap:2rem}
-.tabs button{padding:.75rem 0 1.3rem;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;font:600 1.125rem/1.2 var(--font);color:var(--soft);cursor:pointer;transition:color .2s,border-color .2s}
-.tabs button:hover{color:var(--teal)}
-.tabs button[aria-selected=true]{color:var(--teal);border-color:var(--teal)}
-.tabpanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem 4rem;padding-top:2.5rem;animation:settle .45s var(--ease)}
-@keyframes settle{from{opacity:0;transform:translateY(10px)}}
-.intro p{margin-top:.75rem;color:var(--soft)}
-.rows li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:.35rem 2rem;align-items:baseline;padding:1.35rem 0;border-top:1px solid var(--line)}
-.rows li:first-child{border-top:0;padding-top:0}
-.rows p{color:var(--soft)}
+.filter{display:flex;gap:1.75rem}
+.filter button{padding:.75rem 0 1.3rem;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;font:600 1.0625rem/1.2 var(--font);color:var(--soft);cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+.filter button:hover{color:var(--teal)}
+.filter button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+@keyframes settle{from{opacity:0;transform:translateY(8px)}}
+.rows.changed li{animation:settle .4s var(--ease)}
+.rows li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:.35rem 3rem;align-items:baseline;padding:1.6rem 0;border-bottom:1px solid var(--line)}
+.rows p{color:var(--soft);max-width:34rem}
 .rows a{font-weight:600;color:var(--teal);white-space:nowrap;padding:.35rem 0}
 .rows a:hover{color:var(--teal-dark);text-decoration-thickness:2px}
 
-.process{background:var(--mist);padding-block:clamp(4rem,7vw,6rem)}
-.process ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem;margin-top:2.5rem;counter-reset:step}
-.process li{counter-increment:step;border-top:2px solid var(--teal);padding-top:1.25rem}
-.process h3::before{content:counter(step) ". "}
-.process p{margin-top:.5rem;color:var(--soft)}
+.film{background:var(--mist)}
+.film-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1.5rem 5rem;padding-block:clamp(4rem,7vw,6rem)}
+.film p{color:var(--soft)}
+.film p:first-child{font-size:1.35rem;line-height:1.45;color:var(--ink)}
+.film p+p{margin-top:1.1rem}
 
 .about{padding-block:clamp(4rem,8vw,7rem)}
 .about-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2.5rem 5rem;align-items:center}
 .about img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px}
-.about p{margin-top:1.25rem;font-size:1.125rem;color:var(--soft)}
-
-.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:1.5rem 4rem;padding-bottom:clamp(4rem,8vw,7rem)}
-.faq-list details{border-top:1px solid var(--line)}
-.faq-list details:last-child{border-bottom:1px solid var(--line)}
-.faq-list summary{display:flex;justify-content:space-between;gap:1rem;padding:1.15rem 0;font-weight:600;font-size:1.125rem;line-height:1.4;cursor:pointer;list-style:none}
-summary::-webkit-details-marker{display:none}
-.faq-list summary::after{content:"+";font-weight:400;font-size:1.6rem;line-height:1;color:var(--teal)}
-.faq-list details[open] summary::after{content:"\2212"}
-.faq-list summary:hover{color:var(--teal)}
-.faq-list p{padding:0 2.5rem 1.35rem 0;color:var(--soft)}
+.about p{margin-top:1.1rem;color:var(--soft)}
+.about-in p{font-size:1.125rem}
+.about-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem 5rem;margin-top:clamp(3rem,5vw,4.5rem)}
 
 .quote{background:var(--teal-dark)}
 .quote-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:2.5rem 5rem;padding-block:clamp(3.5rem,7vw,6rem)}
@@ -94,6 +83,7 @@ summary::-webkit-details-marker{display:none}
 .quote-side dl{margin-top:2rem}
 .quote-side dl div{padding:.9rem 0;border-top:1px solid #3a6978}
 .quote-side dt{color:#b9d0d6}
+.quote-side dd span{display:block;font-weight:400;font-size:1rem;color:#d3e2e6}
 .quote-side dd{font-weight:600;font-size:1.15rem}
 .quote-side :focus-visible{outline-color:var(--white)}
 form{grid-template-columns:minmax(0,1fr);background:var(--white);border-radius:4px;padding:clamp(1.25rem,3vw,2.25rem);display:grid;gap:1.2rem}
@@ -116,7 +106,7 @@ footer :focus-visible{outline-color:var(--white)}
 
 @media (max-width:1040px){.bar nav{display:none}.bar-phone{margin-left:auto}}
 @media (max-width:900px){
-  .hero-in,.about-in,.faq,.quote-in,.tabpanel{grid-template-columns:minmax(0,1fr)}
+  .hero-in,.about-in,.film-in,.quote-in{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:760px){
   html{scroll-padding-top:64px}
@@ -125,9 +115,8 @@ footer :focus-visible{outline-color:var(--white)}
   .panels{flex-direction:column;height:auto;gap:.75rem}
   .panel{flex:none;height:230px}
   .panel-text{left:1.25rem;bottom:1rem}
-  .process ol,.two,.rows li{grid-template-columns:minmax(0,1fr)}
-  .process ol{gap:2rem}
-  .faq-list p{padding-right:0}
+  .about-more,.two,.rows li{grid-template-columns:minmax(0,1fr)}
+  .filter{gap:1.25rem}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

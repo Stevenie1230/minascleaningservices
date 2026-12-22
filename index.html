@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mina's Cleaning Services | Production, commercial and home cleaning in Los Angeles County</title>
-<meta name="description" content="Professional cleaning for film and TV productions, businesses and homes in Los Angeles County. Family-owned. Free quotes: (877) 940-6462.">
+<title>Mina's Cleaning Services | Professional cleaning and restoration in Los Angeles County</title>
+<meta name="description" content="Family-owned cleaning and restoration company serving TV and film productions, commercial properties and residential clients in Los Angeles County. (877) 940-6462.">
 <link rel="canonical" href="https://minascleaningservices.net/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://minascleaningservices.net/">
 <meta property="og:title" content="Mina's Cleaning Services">
-<meta property="og:description" content="Professional cleaning for film and TV productions, businesses and homes in Los Angeles County.">
+<meta property="og:description" content="Professional cleaning and restoration services you can trust, across Los Angeles County.">
 <meta property="og:image" content="https://minascleaningservices.net/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
@@ -38,9 +38,9 @@
     <a class="logo" href="#top"><img src="favicon.svg" alt="" width="36" height="36"><span>Mina's <span class="logo-rest">Cleaning Services</span></span></a>
     <nav aria-label="Main">
       <a href="#services">Services</a>
-      <a href="#process">How it works</a>
+      <a href="#production">TV &amp; Film</a>
       <a href="#about">About</a>
-      <a href="#faq">Questions</a>
+      <a href="#contact">Contact</a>
     </nav>
     <a class="bar-phone" href="tel:+18779406462">(877) 940-6462</a>
     <a class="btn bar-btn" href="#contact">Request a quote</a>
@@ -50,20 +50,20 @@
 <main id="main">
   <section class="hero">
     <div class="wrap hero-in">
-      <h1>Professional cleaning for productions, businesses and homes.</h1>
+      <h1>Professional cleaning &amp; restoration services you can trust</h1>
       <div class="hero-side">
-        <p>Mina's Cleaning Services is a family-owned company working across Los Angeles County, on set and on private property.</p>
+        <p>Proudly serving TV &amp; film productions, commercial properties, and residential clients with reliable, high-quality cleaning solutions.</p>
         <a class="btn" href="#contact">Request a quote</a>
       </div>
     </div>
     <div class="panels wrap">
       <a class="panel" href="#services" data-show="production">
         <img src="images/production.jpg" alt="" width="1600" height="1192">
-        <span class="panel-text"><b>Production</b><span>Film, television and events</span></span>
+        <span class="panel-text"><b>Production</b><span>TV, film and events</span></span>
       </a>
       <a class="panel" href="#services" data-show="private">
         <img src="images/private.jpg" alt="" width="1600" height="1067">
-        <span class="panel-text"><b>Private</b><span>Homes and businesses</span></span>
+        <span class="panel-text"><b>Private</b><span>Commercial and residential</span></span>
       </a>
     </div>
   </section>
@@ -71,89 +71,58 @@
   <section class="services wrap" id="services">
     <div class="services-head">
       <h2>Services</h2>
-      <div class="tabs" role="tablist" aria-label="Type of client" hidden>
-        <button type="button" role="tab" id="tab-production" aria-controls="production" aria-selected="true">Production</button>
-        <button type="button" role="tab" id="tab-private" aria-controls="private" aria-selected="false" tabindex="-1">Private</button>
+      <div class="filter" role="group" aria-label="Show services for" hidden>
+        <button type="button" data-filter="all" aria-pressed="true">All services</button>
+        <button type="button" data-filter="production" aria-pressed="false">Production</button>
+        <button type="button" data-filter="private" aria-pressed="false">Private</button>
       </div>
     </div>
-
-    <div class="tabpanel" id="production" role="tabpanel" aria-labelledby="tab-production">
-      <div class="intro">
-        <h3>For film, television and events</h3>
-        <p>Locations have to be ready before cameras roll and back in order after wrap. We work around your schedule before, during and after the shoot.</p>
-      </div>
-      <ul class="rows">
-        <li>
-          <h4>On-set and emergency clean-up</h4>
-          <p>Support around a working crew, with a fast response when something spills or breaks.</p>
-          <a href="#contact" data-service="On-set and emergency clean-up" aria-label="Request a quote for on-set and emergency clean-up">Request a quote</a>
+    <ul class="rows" id="rows">
+        <li data-for="production">
+          <h3>On-set &amp; emergency clean-up</h3>
+          <p>Fast, dependable cleaning support when timing matters most.</p>
+          <a href="#contact" data-service="On-set &amp; emergency clean-up" aria-label="Request a quote: On-set &amp; emergency clean-up">Request a quote</a>
         </li>
-        <li>
-          <h4>Trash sweeps</h4>
-          <p>Debris and trash cleared so the location stays camera-ready and safe for cast and crew.</p>
-          <a href="#contact" data-service="Trash sweeps" aria-label="Request a quote for trash sweeps">Request a quote</a>
+        <li data-for="production private">
+          <h3>Trash sweeps</h3>
+          <p>Efficient removal of debris to keep properties clean and presentable.</p>
+          <a href="#contact" data-service="Trash sweeps" aria-label="Request a quote: Trash sweeps">Request a quote</a>
         </li>
-        <li>
-          <h4>Restroom attendants</h4>
-          <p>Restrooms kept clean, stocked and presentable for the length of the shoot day.</p>
-          <a href="#contact" data-service="Restroom attendants" aria-label="Request a quote for restroom attendants">Request a quote</a>
+        <li data-for="production private">
+          <h3>Pressure &amp; power washing</h3>
+          <p>Safe and effective exterior cleaning for buildings and surfaces. Hot water is available for oil, grease, tire marks and other stubborn substances.</p>
+          <a href="#contact" data-service="Pressure &amp; power washing" aria-label="Request a quote: Pressure &amp; power washing">Request a quote</a>
         </li>
-        <li>
-          <h4>Pressure washing</h4>
-          <p>Sidewalks, parking areas and exteriors prepared before the shoot or restored after it.</p>
-          <a href="#contact" data-service="Pressure washing" aria-label="Request a quote for pressure washing">Request a quote</a>
+        <li data-for="production private">
+          <h3>Window cleaning</h3>
+          <p>Professional window cleaning for clear, spotless results.</p>
+          <a href="#contact" data-service="Window cleaning" aria-label="Request a quote: Window cleaning">Request a quote</a>
         </li>
-        <li>
-          <h4>Post-production cleaning</h4>
-          <p>Windows, carpets and upholstery cleaned after wrap, so the location goes back in order.</p>
-          <a href="#contact" data-service="Post-production cleaning" aria-label="Request a quote for post-production cleaning">Request a quote</a>
+        <li data-for="production private">
+          <h3>Carpet &amp; upholstery</h3>
+          <p>Professional deep cleaning and sanitizing.</p>
+          <a href="#contact" data-service="Carpet &amp; upholstery" aria-label="Request a quote: Carpet &amp; upholstery">Request a quote</a>
         </li>
-      </ul>
-    </div>
-
-    <div class="tabpanel" id="private" role="tabpanel" aria-labelledby="tab-private">
-      <div class="intro">
-        <h3>For homes and businesses</h3>
-        <p>Book a single visit, or set up weekly, bi-weekly or monthly cleaning on a schedule that suits you.</p>
-      </div>
-      <ul class="rows">
-        <li>
-          <h4>Home cleaning</h4>
-          <p>General cleaning, deep cleans, and move-in or move-out cleaning for homeowners and renters.</p>
-          <a href="#contact" data-service="Home cleaning" aria-label="Request a quote for home cleaning">Request a quote</a>
+        <li data-for="production">
+          <h3>Restroom attendant</h3>
+          <p>Ensuring facilities remain clean, stocked, and presentable throughout your event.</p>
+          <a href="#contact" data-service="Restroom attendant" aria-label="Request a quote: Restroom attendant">Request a quote</a>
         </li>
-        <li>
-          <h4>Commercial cleaning</h4>
-          <p>Offices, studios, storefronts and commercial buildings, once or on a regular schedule.</p>
-          <a href="#contact" data-service="Commercial cleaning" aria-label="Request a quote for commercial cleaning">Request a quote</a>
+        <li data-for="private">
+          <h3>Commercial &amp; residential cleaning</h3>
+          <p>Reliable service tailored to your property's needs.</p>
+          <a href="#contact" data-service="Commercial &amp; residential cleaning" aria-label="Request a quote: Commercial &amp; residential cleaning">Request a quote</a>
         </li>
-        <li>
-          <h4>Window cleaning</h4>
-          <p>Homes, storefronts, offices and event spaces.</p>
-          <a href="#contact" data-service="Window cleaning" aria-label="Request a quote for window cleaning">Request a quote</a>
-        </li>
-        <li>
-          <h4>Carpet and upholstery</h4>
-          <p>Deep cleaning for carpets, rugs and furniture, including stains and odors.</p>
-          <a href="#contact" data-service="Carpet and upholstery" aria-label="Request a quote for carpet and upholstery">Request a quote</a>
-        </li>
-        <li>
-          <h4>Pressure and power washing</h4>
-          <p>Driveways, walkways, walls and exteriors, with hot water for oil, grease and tire marks.</p>
-          <a href="#contact" data-service="Pressure and power washing" aria-label="Request a quote for pressure and power washing">Request a quote</a>
-        </li>
-      </ul>
-    </div>
+    </ul>
   </section>
 
-  <section class="process" id="process">
-    <div class="wrap">
-      <h2>How it works</h2>
-      <ol>
-        <li><h3>Tell us about the job</h3><p>Call or send the form with the service, the location and when you need it. Photos help.</p></li>
-        <li><h3>Get a clear quote</h3><p>The price depends on the service, the size of the space and how often you need us. It's free, itemized and has no hidden fees.</p></li>
-        <li><h3>We clean, you check</h3><p>We arrive with our own equipment and keep you informed. The job is finished when you're satisfied with it.</p></li>
-      </ol>
+  <section class="film" id="production">
+    <div class="wrap film-in">
+      <h2>Trusted by TV &amp; film productions</h2>
+      <div>
+        <p>We are proud to support the TV and film industry, where professionalism, efficiency, and reliability are essential.</p>
+        <p>We understand the fast-paced environment of production sets and work closely with crews to ensure locations remain clean, safe, and ready for work. Our team is dependable, responsive, and committed to meeting the high standards required in production environments.</p>
+      </div>
     </div>
   </section>
 
@@ -161,34 +130,30 @@
     <div class="wrap about-in">
       <img src="images/about.jpg" alt="" width="1400" height="1050" loading="lazy">
       <div>
-        <h2>Family-owned, and accountable for every job</h2>
-        <p>Mina's started with a simple goal: dependable cleaning that clients can count on every time. We arrive when we said we would, communicate clearly, and respect every property we work in.</p>
-        <p>Our equipment includes hot-water pressure washers and commercial carpet machines, so one company can handle the exterior, the windows and the floors.</p>
+        <h2>Our story</h2>
+        <p>Mina's Cleaning Services is a family-owned professional cleaning and restoration company built on trust, hard work, and pride in what we do. We started with a simple goal: to provide reliable, high-quality cleaning services that clients can depend on every time.</p>
+        <p>Through dedication, consistency, and attention to detail, we've built lasting relationships with clients across multiple industries.</p>
       </div>
     </div>
-  </section>
-
-  <section class="faq wrap" id="faq">
-    <h2>Questions</h2>
-    <div class="faq-list">
-      <details><summary>Which areas do you serve?</summary>
-        <p>All of Los Angeles County, including Downtown, the San Fernando Valley, the South Bay, East LA and the Westside. Call us to confirm your location.</p></details>
-      <details><summary>Do you handle same-day or emergency clean-up?</summary>
-        <p>Yes, when a crew is available. Call <a href="tel:+18779406462">(877) 940-6462</a> and we'll tell you how soon we can be there.</p></details>
-      <details><summary>How is pricing determined?</summary>
-        <p>By the type of service, the size of the space, the scope of work and the frequency. Every quote is free and itemized.</p></details>
-      <details><summary>Do you offer one-time and recurring cleaning?</summary>
-        <p>Both. Book a single deep clean or a move-in or move-out cleaning, or set up weekly, bi-weekly or monthly service.</p></details>
+    <div class="wrap about-more">
+      <div>
+        <h3>Professional services for every environment</h3>
+        <p>In addition to production support, we provide cleaning services for commercial properties, residential clients, and event venues. No matter the size or scope of the job, we approach every project with professionalism and care.</p>
+      </div>
+      <div>
+        <h3>Our commitment</h3>
+        <p>We believe that trust is earned through consistent, dependable service. As a family-run business, we take pride in our work and treat every property with respect and attention to detail.</p>
+      </div>
     </div>
   </section>
 
   <section class="quote" id="contact">
     <div class="wrap quote-in">
       <div class="quote-side">
-        <h2>Request a quote</h2>
-        <p>For urgent or same-day work, please call.</p>
+        <h2>Need professional cleaning services?</h2>
+        <p>Contact us today for reliable, professional service you can trust. For emergency clean-up, please call.</p>
         <dl>
-          <div><dt>Phone</dt><dd><a href="tel:+18779406462">(877) 940-6462</a></dd></div>
+          <div><dt>Phone</dt><dd><a href="tel:+18779406462">(877) 940-6462</a><span>(877) 940-MINA</span></dd></div>
           <div><dt>Email</dt><dd><a href="mailto:minascleaningservices19@gmail.com">minascleaningservices19<wbr>@gmail.com</a></dd></div>
           <div><dt>Service area</dt><dd>Los Angeles County</dd></div>
         </dl>
@@ -202,16 +167,13 @@
           <label>Service
             <select name="Service" required>
               <option value="">Choose one</option>
-              <option>On-set and emergency clean-up</option>
+              <option>On-set &amp; emergency clean-up</option>
               <option>Trash sweeps</option>
-              <option>Restroom attendants</option>
-              <option>Pressure washing</option>
-              <option>Post-production cleaning</option>
-              <option>Home cleaning</option>
-              <option>Commercial cleaning</option>
+              <option>Pressure &amp; power washing</option>
               <option>Window cleaning</option>
-              <option>Carpet and upholstery</option>
-              <option>Pressure and power washing</option>
+              <option>Carpet &amp; upholstery</option>
+              <option>Restroom attendant</option>
+              <option>Commercial &amp; residential cleaning</option>
               <option>More than one of these</option>
               <option>Something else</option>
             </select></label>
