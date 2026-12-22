@@ -255,8 +255,8 @@ document.querySelectorAll('.work ul, .services ul, .quote').forEach(area => area
 }));
 
 // ---------- The uniform in a dark room, and the intro: logo on black, zoom out to the shirt, shirt moves aside ----------
-// A 3D model of someone wearing the uniform, seen from the back. The cloth was draped on the body and lit like a studio photo in Blender, at four angles (images/shirt*.webp).
-// Here those pictures are laid back on the model (images/shirt.bin), so it can turn for real and still look like the studio picture.
+// images/shirt.webp is the owner's picture of the uniform from the back, cut out. images/shirt-depth.bin says how far each point of it stands out,
+// so he can turn to the right, and images/shirt-light.webp holds the shape and the edges for the light.
 const page = document.documentElement;
 const hero = document.querySelector('.hero');
 const spot = hero.querySelector('.shirt'); // where the shirt ends up; styles.css decides
@@ -272,59 +272,48 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   if (!gl) return noShirt();
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   const d = spot.dataset;
-  const [bin, ...pictures] = await Promise.all([fetch(d.model).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), load(d.left), load(spot.querySelector('img').src), load(d.front), load(d.right), load(d.logo)]);
+  const [bin, ...pictures] = await Promise.all([fetch(d.depth).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), load(spot.querySelector('img').src), load(d.light), load(d.logo)]);
 
-  // The studio camera, in metres. The pictures were taken with the shirt turned -14, -6, 1 and 8 degrees.
-  const ANGLES = [-14, -6, 1, 8], REST = -6, RATIO = 2640 / 2560, EYE = [0, 2.6, -.26], AIM = [0, 0, -.28], LENS = 123 / 18, MARK = [.0038, .1191, -.2228];
-  const unit = v => { const l = Math.hypot(...v); return v.map(n => n / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const ahead = unit(AIM.map((n, i) => n - EYE[i])), right = [-1, 0, 0], up = [0, -ahead[2], ahead[1]].map(n => n * -1);
-  const turned = (p, deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); return [c * p[0] - n * p[1], n * p[0] + c * p[1], p[2]]; };
-  const seenAt = p => { const v = p.map((n, i) => n - EYE[i]), z = dot(v, ahead); return [dot(v, right) / z * LENS / 2, dot(v, up) / z * LENS / 2]; }; // in picture widths from the middle
+  // The picture is 1503 by 1046. x runs right, y up and z toward the viewer, in metres; METRE is how many pixels of the picture one metre is.
+  const PIC = [1503, 1046], PIVOT = [740, 420], METRE = 1800, FAR = 2, REST = 18, MARK = [749, 388], TOP = .5 * 1046 / 1503, COLS = 300, ROWS = 209;
+  const high = new Uint16Array(bin), depth = n => high[n] / 65535 * .5 - .25;
+  const seenAt = (px, py, z, deg) => { // where a point of the picture lands once he has turned, in picture widths from the middle
+    const r = deg * Math.PI / 180, x = (px - PIVOT[0]) / METRE, y = (PIVOT[1] - py) / METRE, k = FAR / (FAR - x * Math.sin(r) - z * Math.cos(r));
+    return [((x * Math.cos(r) - z * Math.sin(r)) * k * METRE + PIVOT[0]) / PIC[0] - .5, .5 * PIC[1] / PIC[0] - (PIVOT[1] - y * k * METRE) / PIC[0]];
+  };
+  const markZ = depth(Math.round(MARK[1] / PIC[1] * (ROWS - 1)) * COLS + Math.round(MARK[0] / PIC[0] * (COLS - 1)));
 
   const vertex = `#version 300 es
     precision highp float;
-    layout(location=0) in vec3 p; layout(location=1) in float back; layout(location=2) in vec2 u;
-    uniform vec3 eye, ahead, right, up, middle; uniform vec2 size, at; uniform float scale, lay, turn, lens;
-    out vec3 P; out vec2 U; out vec2 S; out float B;
-    vec3 spin(vec3 q, float r) { float c = cos(r), n = sin(r); return vec3(c * q.x - n * q.y, n * q.x + c * q.y, q.z); }
+    layout(location=0) in vec3 p; uniform vec2 size, at; uniform float scale, lay, turn; out vec2 U; out vec2 S;
     void main() {
-      P = p * .9; U = u * .9; B = back;
-      vec3 flatten = middle + right * -U.x + up * (U.y + .245) + ahead * (1. - back) * .2;
-      vec3 worn = spin(P, turn);
-      if (back < -.5) flatten = worn + ahead * .5;                               // neck and arms wait behind the flat logo
-      vec3 v = mix(flatten, worn, lay) - eye;
-      float z = dot(v, ahead);
-      S = vec2(dot(v, right), dot(v, up)) / z * lens / 2.;
-      gl_Position = vec4((S * scale + at) * 2. / size, (z - 2.8) / .9, 1.);
+      U = p.xy;
+      vec2 q = vec2(p.x * 1503. - 740., 420. - p.y * 1046.) / 1800.; float z = (p.z * .5 - .25) * lay, c = cos(turn), s = sin(turn);
+      float far = q.x * s + z * c, k = 2. / (2. - far);
+      S = vec2((q.x * c - z * s) * k * 1800. + 740., 420. - q.y * k * 1800.) / 1503. * vec2(1., -1.) + vec2(-.5, .5 * 1046. / 1503.);
+      gl_Position = vec4((S * scale + at) * 2. / size, -far, 1.);
     }`;
   const fragment = `#version 300 es
     precision highp float;
-    in vec3 P; in vec2 U; in vec2 S; in float B; out vec4 o;
-    uniform sampler2D s0, s1, s2, s3, logo; uniform vec4 weight, angle; uniform vec3 eye, ahead, right, up; uniform vec2 lamp, size, at;
-    uniform float lens, lit, print, dim, ratio, scale, shade;
-    vec3 look(sampler2D s, float r) {
-      float c = cos(r), n = sin(r); vec3 v = vec3(c * P.x - n * P.y, n * P.x + c * P.y, P.z) - eye;
-      vec2 q = vec2(dot(v, right), dot(v, up)) / dot(v, ahead) * lens / 2.;
-      vec4 t = texture(s, vec2(q.x + .5, .5 - q.y / ratio));
-      return pow(t.rgb / max(t.a, .02), vec3(2.2));
-    }
+    in vec2 U; in vec2 S; out vec4 o;
+    uniform sampler2D photo, light, logo; uniform vec2 lamp, size, at; uniform float lit, print, dim, scale, shade, turn;
     void main() {
-      vec3 col = vec3(0.);
-      if (weight.x > 0.) col += weight.x * look(s0, angle.x);
-      if (weight.y > 0.) col += weight.y * look(s1, angle.y);
-      if (weight.z > 0.) col += weight.z * look(s2, angle.z);
-      if (weight.w > 0.) col += weight.w * look(s3, angle.w);
-      vec4 ink = texture(logo, vec2(.5 - U.x / .335, .5 - (U.y + .245) / .27546)) * step(.5, B);
-      float seen = smoothstep(0., 1., lit * 2.3 - (S.x + .5) * 1.3);          // the light comes on from the left
-      vec2 a = (S - vec2(-.05, .16) - lamp * .16) * vec2(1.5, 1.35); float pool = .55 + .6 * exp(-dot(a, a));
-      vec2 page = (S * scale + at) / size + .5;
-      float under = mix(1., smoothstep(.12, .62, page.x), shade);               // darker where the words are
-      col *= mix(1., pool * mix(.74, .86, ink.a) * mix(.34, 1., under), dim);
-      col += vec3(.0013, .0021, .0062) * (1. - ink.a) * step(-.5, B);                          // the deepest shadows stay navy
+      vec4 t = texture(photo, U); vec3 map = texture(light, U).rgb; vec2 l = (U * vec2(1503., 1046.) - vec2(470., 170.)) / vec2(560., 436.);
+      vec4 ink = l.x > 0. && l.x < 1. && l.y > 0. && l.y < 1. ? texture(logo, l) : vec4(0.);
+      vec3 col = pow(t.rgb / max(t.a, .02), vec3(2.2));
+      vec3 n = vec3(map.xy * 2. - 1., 0.); n.z = sqrt(max(0., 1. - dot(n.xy, n.xy)));
+      n = vec3(n.x * cos(turn) - n.z * sin(turn), n.y, n.x * sin(turn) + n.z * cos(turn));
+      vec2 a = (S - vec2(-.02, .10) - lamp * .14) * vec2(1.9, 1.8); float pool = .68 + .62 * exp(-dot(a, a));        // a soft lamp on the back
+      float side = .84 + .5 * max(dot(n, normalize(vec3(-.62 + lamp.x * .3, .5, .55))), 0.) - .16;                 // a little more from the upper left
+      vec2 page = (S * scale + at) / size + .5; float under = mix(1., smoothstep(.10, .58, page.x), shade);         // darker where the words are
+      col *= mix(pool * side, .86 + .1 * pool, ink.a) * mix(1., mix(.86, .96, ink.a) * mix(.26, 1., under), dim);
+      float edge = map.b * (1. - ink.a) * smoothstep(-.30, .12, S.y) * (.55 + .45 * abs(n.x)) * mix(1., mix(.5, 1., under), dim);
+      col += vec3(.55, .72, 1.) * edge * .30;                                                                      // thin light around the shirt
       col = pow(col, vec3(1. / 2.2));
-      vec3 drawn = ink.rgb * print;
-      float end = B < -.5 ? (1. - smoothstep(-.015, .07, P.z)) * smoothstep(-.56, -.47, P.z) : 1.;              // the neck and the hands fade into the dark
-      o = vec4(mix(drawn, col, seen), max(seen, ink.a * print)) * end;
+      float seen = smoothstep(0., 1., lit * 2.3 - (S.x + .5) * 1.3);                                              // the light comes on from the left
+      seen *= smoothstep(0., .02, U.y);                                                                           // the neck fades out at the top of the picture
+      float A = t.a * seen;
+      o = vec4(mix(ink.rgb * print * t.a, col * t.a, seen), max(A, ink.a * print));
       if (o.a < .004) discard;
     }`;
   const program = gl.createProgram();
@@ -338,29 +327,32 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('shader');
   gl.useProgram(program);
-  const at = name => gl.getUniformLocation(program, name), dyn = Object.fromEntries(['size', 'at', 'lamp', 'scale', 'lay', 'lit', 'print', 'dim', 'turn', 'weight', 'shade'].map(k => [k, at(k)]));
-  ['s0', 's1', 's2', 's3', 'logo'].forEach((n, i) => gl.uniform1i(at(n), i));
-  Object.entries({ eye: EYE, ahead, right, up, middle: turned(MARK, 0) }).forEach(([k, v]) => gl.uniform3fv(at(k), v));
-  gl.uniform1f(at('lens'), LENS);
-  gl.uniform1f(at('ratio'), RATIO);
-  gl.uniform4fv(at('angle'), ANGLES.map(n => n * Math.PI / 180));
+  const at = name => gl.getUniformLocation(program, name), dyn = Object.fromEntries(['size', 'at', 'lamp', 'scale', 'lay', 'lit', 'print', 'dim', 'turn', 'shade'].map(k => [k, at(k)]));
+  ['photo', 'light', 'logo'].forEach((n, i) => gl.uniform1i(at(n), i));
 
-  // ----- The model -----
-  const [points, corners] = new Uint32Array(bin, 0, 2);
+  // ----- A net over the picture, raised by the depth of each point -----
+  const net = new Float32Array(COLS * ROWS * 3), corners = [];
+  for (let y = 0, i = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++, i++) {
+    net.set([x / (COLS - 1), y / (ROWS - 1), high[i] / 65535], i * 3);
+    if (x < COLS - 1 && y < ROWS - 1) corners.push(i, i + COLS, i + 1, i + 1, i + COLS, i + COLS + 1);
+  }
   gl.bindVertexArray(gl.createVertexArray());
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(bin, 8, points * 12), gl.STATIC_DRAW);
-  [[3, 0], [1, 6], [2, 8]].forEach(([n, from], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.SHORT, true, 12, from); });
+  gl.bufferData(gl.ARRAY_BUFFER, net, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(bin, 8 + points * 12, corners), gl.STATIC_DRAW);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(corners), gl.STATIC_DRAW);
   gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   pictures.forEach((img, i) => {
-    if (innerWidth < 700 && img.naturalWidth > 1400 && i < 4) { // phones do not need the full size
-      const c = document.createElement('canvas'), k = 1440 / img.naturalWidth;
-      c.width = 1440;
+    if (innerWidth < 700 && img.naturalWidth > 1600) { // phones do not need the full size
+      const c = document.createElement('canvas'), k = 1504 / img.naturalWidth;
+      c.width = 1504;
       c.height = Math.round(img.naturalHeight * k);
       const x = c.getContext('2d');
       x.imageSmoothingQuality = 'high';
@@ -408,47 +400,46 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     const s = stage.getBoundingClientRect(), b = spot.getBoundingClientRect(), full = b.width;
     let turn = REST;
-    const mark = seenAt(turned(MARK, REST));
+    const mark = seenAt(...MARK, markZ, REST);
     const home = [b.left + b.width / 2 - s.left - W / 2 + mark[0] * full, H / 2 - (b.top + b.height / 2 - s.top) + mark[1] * full]; // where the print ends up
-    let scale = full, x = home[0], y = home[1], lay = 1, lit = 1, print = 0, dim = 1;
+    let moved = 1, scale = full, x = home[0], y = home[1], lay = 1, lit = 1, print = 0, dim = 1;
     if (intro) {
       began ||= now;
       const t = (now - began) / 1000;
-      const out = ease(t, 1.5, 3.7), move = ease(t, 3.2, 4.8);
-      const close = Math.min(W * .62, H * .78) / (.335 * LENS / 2 / 2.48);
+      const out = ease(t, 1.5, 3.7), move = ease(t, 3.2, 4.8), drop = ease(t, 3.7, 5.2); // aside first, then down under the menu bar
+      const close = Math.min(W * .62, H * .78) / (530 / 1503);
       scale = Math.exp(mix(Math.log(close * mix(.86, 1.06, ease(t, 0, 1.9))), Math.log(full), out));
+      moved = drop;
       x = home[0] * move;
-      y = home[1] * move;
+      y = home[1] * drop;
       print = ease(t, .1, .9);
-      lay = ease(t, 1.1, 2.3); // the flat logo becomes cloth on a body
+      lay = ease(t, 1.1, 2.3); // the flat logo takes the shape of his back
       lit = ease(t, 1.45, 3.1);
-      turn = mix(mix(1, 6, ease(t, 1.3, 3)), REST, ease(t, 2.7, 4.9));
+      turn = REST * ease(t, 2.5, 4.9);
       dim = ease(t, 3.3, 4.9);
       hero.style.setProperty('--glow', lit);
       hero.style.setProperty('--glow-x', 50 + 20 * move + '%');
-      if (t > 4.1) endIntro();
-      if (t > 4.9) { intro = false; touched = -9999; hero.style.removeProperty('--glow-x'); }
+      if (t > 4) endIntro();
+      if (t > 5.2) { intro = false; touched = -9999; hero.style.removeProperty('--glow-x'); }
     } else {
       const idle = now - touched > 2500;
       lampX += ((idle ? Math.sin(now / 3700) * .3 : aimX) - lampX) * .04;
       lampY += ((idle ? 0 : aimY) - lampY) * .04;
-      turn = Math.min(Math.max(REST + lampX * 6, -14), 8);
+      turn = REST + lampX * 4;
     }
-    const now_ = seenAt(turned(MARK, turn)), pinned = lay; // the print stays put while the shirt turns around it
-    const flatMark = seenAt(MARK);
-    x -= mix(flatMark[0], now_[0], pinned) * scale;
-    y -= mix(flatMark[1], now_[1], pinned) * scale;
-    const weight = ANGLES.map((a, i) => {
-      const before = ANGLES[i - 1] ?? -99, after = ANGLES[i + 1] ?? 99;
-      return Math.max(0, turn <= a ? (turn - before) / (a - before) : (after - turn) / (after - a));
-    });
+    const now_ = seenAt(...MARK, markZ * lay, turn); // the print stays put while he turns around it
+    x -= now_[0] * scale;
+    y -= now_[1] * scale;
+    if (intro) { // while he is in the middle, keep the top of the picture out of sight
+      const rest = home[1] - mark[1] * full + TOP * full, gap = mix(H / 2 + .012 * scale, rest, moved) - (y + TOP * scale), soft = 60 * (1 - moved);
+      y += (gap + Math.hypot(gap, soft)) / 2;
+    }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform2f(dyn.size, W, H);
     gl.uniform2f(dyn.at, x, y);
     gl.uniform2f(dyn.lamp, lampX, lampY);
-    gl.uniform4fv(dyn.weight, weight);
     Object.entries({ scale, lay, lit, print, dim, turn: turn * Math.PI / 180, shade: W > 820 ? 1 : 0 }).forEach(([k, v]) => gl.uniform1f(dyn[k], v));
-    gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_SHORT, 0);
+    gl.drawElements(gl.TRIANGLES, corners.length, gl.UNSIGNED_SHORT, 0);
     hero.classList.add('live');
     requestAnimationFrame(frame);
   };
