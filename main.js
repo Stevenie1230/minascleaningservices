@@ -289,16 +289,17 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
       return vec4(put(c / mix(1., w, .6) + vec2(.5)) * 2. / size, 0., 1.);
     }`;
   const light = `
-    // cloth or print under the lamp: soft key light from the upper left, cool light along the right edge
+    // cloth or print under the lamp: one white lamp high on the right, a thin edge light, the rest near black
     vec3 shade(vec2 u, vec3 base, float sheen) {
       vec3 n = vec3(tile(u, vec2(2240., 0.)) * 2. - 1., tile(u, vec2(1600., 640.)) * 2. - 1., 0.); n.z = sqrt(max(.02, 1. - dot(n.xy, n.xy)));
       n = normalize(vec3(n.x + n.z * sin(turn.x) * .6, n.y - n.z * sin(turn.y), n.z));
-      float d = folds(u), f = exp(d * 4.3), fall = 1. - .42 * pow(clamp(u.y, 0., 1.), 1.5);
-      float key = pow(max(0., (dot(n, normalize(vec3(-.5 + lamp.x, .72 + lamp.y, .62))) + .1) / 1.1), 1.5);
-      float right = pow(max(0., dot(n, normalize(vec3(.95, .22, -.02)))), 3.2), left = pow(max(0., dot(n, normalize(vec3(-.92, .42, -.12)))), 2.6);
-      vec3 l = vec3(1.04, 1., .95) * key * 3.6 * fall + vec3(.5, .64, 1.) * (right * 2.2 * (1. - .4 * u.y) + left * 1.1) + vec3(.10, .12, .18) * (.65 + .35 * n.y);
-      float gleam = pow(max(0., dot(n, normalize(vec3(-.3 + lamp.x, .5 + lamp.y, .8)))), 14.) * exp(d * 8.) * fall;
-      return base * l * f + vec3(.45, .6, 1.) * gleam * sheen;
+      float d = folds(u), f = exp(d * 5.);
+      vec2 away = (u - vec2(.53 + lamp.x * .12, .25)) * vec2(2.7, 3.0); float spot = exp(-dot(away, away));
+      float key = pow(max(0., (dot(n, normalize(vec3(.42 + lamp.x, .78 + lamp.y, .5))) + .06) / 1.06), 1.7);
+      float right = pow(max(0., dot(n, normalize(vec3(.93, .34, .02)))), 2.4), left = pow(max(0., dot(n, normalize(vec3(-.9, .42, -.1)))), 3.);
+      vec3 l = vec3(1.02, 1., .98) * (key * 5.2 * spot + right * 1.9 * exp(-u.y * 1.6) + left * .22) + vec3(.034, .038, .052);
+      float gleam = pow(max(0., dot(n, normalize(vec3(-.3 + lamp.x, .5 + lamp.y, .8)))), 14.) * exp(d * 9.) * spot;
+      return base * l * f + vec3(.8, .88, 1.) * gleam * sheen;
     }
     vec3 film(vec3 c) { return pow(c / (1. + c * .25), vec3(1. / 2.2)); }`;
   const make = (vertex, fragment) => {
@@ -319,31 +320,27 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     const at = Object.fromEntries(['size', 'at', 'focus', 'turn', 'lamp', 'scale', 'lit', 'print', 'room', 'time'].map(k => [k, gl.getUniformLocation(program, k)]));
     return { program, at };
   };
-  // the room: a navy wall in the dark with one lamp on it, the shirt's shadow, and a little dust in the light
+  // the room: a wall in the dark with one lamp on it, the shirt's shadow, and a little dust in the light
   const wall = make(`
     in vec2 u; void main() { gl_Position = vec4(u * 2. - 1., 0., 1.); }`, `${tiles}
-    out vec4 o; uniform vec2 fw; const vec3 edge = vec3(9., 14., 38.) / 255.; // fw: canvas in real pixels, edge: the page colour
+    out vec4 o; uniform vec2 fw; const vec3 edge = vec3(5., 7., 15.) / 255.; // fw: canvas in real pixels, edge: the page colour
     void main() {
       vec2 p = (gl_FragCoord.xy / fw - .5) * size, c = (p - at) / scale;
       vec2 s = vec2(c.x, -c.y) + focus; 
       float pool = exp(-dot((c - vec2(-.12, .1)) * vec2(1.05, 1.15), (c - vec2(-.12, .1)) * vec2(1.05, 1.15)) * 2.1);
       vec2 q = c - vec2(-1.15, 1.25); float a = atan(q.y, q.x) + .78, beam = exp(-a * a * 9.) * smoothstep(2.9, .3, length(q));
       float plaster = noise(c * 5.) * .5 + noise(c * 13.) * .3 + noise(c * 41.) * .2;
-      vec3 col = vec3(.0028, .0042, .0150) + vec3(.0060, .0098, .040) * pool * (.7 + .6 * plaster) + vec3(.010, .016, .052) * beam * (.8 + .4 * plaster);
+      vec3 col = vec3(.0010, .0013, .0027) + vec3(.0010, .0014, .0046) * pool * (.7 + .6 * plaster) + vec3(.0030, .0036, .0066) * beam * (.8 + .4 * plaster);
       float shadow = smoothstep(.0, .9, textureLod(shirt, (vec2(1600., 1280.) + clamp(s - vec2(.07, .05), .01, .99) * 640.) / vec2(2880., 1920.), 4.).r) * step(abs(s.x - .57), .5) * step(abs(s.y - .55), .5);
       col *= 1. - .62 * shadow;
-      // the floor below: a soft pool of light, and the shadow of the shirt floating over it
-      vec2 e = (s - vec2(.52, 1.05)) * vec2(1.5, 5.);
-      col += vec3(.0090, .0150, .052) * exp(-dot(e, e) * 2.6) * smoothstep(.86, 1.06, s.y);
-      vec2 k_ = (s - vec2(.515, 1.045)) * vec2(3.1, 30.); col *= 1. - .86 * exp(-dot(k_, k_));
       for (int k = 0; k < 2; k++) { // dust
         vec2 g = c * (5. + float(k) * 4.) + vec2(time * .02, -time * .013 * float(k + 1)), i = floor(g); float h = hash(i + float(k) * 7.);
         vec2 at_ = vec2(hash(i + 3.), hash(i + 9.)) * .7 + .15; float r = length(fract(g) - at_);
-        col += vec3(.35, .5, 1.) * step(.72, h) * smoothstep(.035, .0, r) * (.5 + .5 * sin(time * .7 + h * 40.)) * (pool * .10 + beam * .16);
+        col += vec3(.55, .62, .8) * step(.72, h) * smoothstep(.02, .0, r) * (.5 + .5 * sin(time * .7 + h * 40.)) * (pool * .10 + beam * .16);
       }
       col *= room;
       col = pow(col, vec3(1. / 2.2));
-      col = mix(edge * room, col, smoothstep(0., .10, gl_FragCoord.y / fw.y)); // melts into the page below
+      col = mix(edge * room, col, smoothstep(0., .22, gl_FragCoord.y / fw.y)); // melts into the page below
       o = vec4(col + (hash(gl_FragCoord.xy + time) - .5) / 160. * room, 1.);
     }`);
   const cloth = make(`${place}
@@ -353,7 +350,7 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
       float d = tile(U, vec2(1600., 0.)) - .5, soft = max(fwidth(d), .012), mask = smoothstep(-.1 * soft, 1.6 * soft, d - .035);
       vec2 g = U * vec2(900., 700.); float near = 1. - smoothstep(.6, 2.4, max(fwidth(g.x), fwidth(g.y)));
       float knit = sin(g.x + .8 * sin(g.y)) * sin(g.y) * near + (noise(U * 620.) - .5) * .8 + (noise(U * vec2(1500., 1300.)) - .5) * .9 * near;
-      vec3 col = shade(U, vec3(.0125, .0185, .052) * (1. + .15 * knit), .045);
+      vec3 col = shade(U, vec3(.0105, .0142, .036) * (1. + .15 * knit), .085);
       o = vec4(film(col) * lit, 1.) * mask * smoothstep(0., .25, lit);
     }`);
   const mark = make(`${place}
@@ -365,7 +362,7 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     in vec2 U, L; out vec4 o;
     void main() {
       vec4 ink = texture(logo, L); vec3 c = ink.rgb / max(ink.a, .001);
-      vec3 col = film(shade(U, pow(c, vec3(2.2)) * (.62 + .05 * (noise(U * 620.) - .5)), .012));
+      vec3 col = film(shade(U, pow(c, vec3(2.2)) * (.52 + .05 * (noise(U * 620.) - .5)), .012));
       o = vec4(mix(c, col, smoothstep(0., .8, lit)), 1.) * ink.a * print;
     }`);
 
@@ -439,23 +436,22 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     const s = stage.getBoundingClientRect(), b = spot.getBoundingClientRect();
-    const home = [b.left + b.width / 2 - s.left - W / 2, H / 2 - (b.top + b.height / 2 - s.top)], full = b.height;
-    let scale = full, x = home[0], y = home[1], focus = [.5, .5], lit = 1, print = 1, room = 1, extra = 0;
+    const full = b.height, home = [b.left + b.width * LOGO[0] - s.left - W / 2, H / 2 - (b.top + b.height * LOGO[1] - s.top)]; // where the logo ends up
+    let scale = full, x = home[0], y = home[1], lit = 1, print = 1, room = 1, extra = 0;
     if (intro) {
       began ||= now;
       const t = (now - began) / 1000;
       const out = ease(t, 1.3, 3.2), move = ease(t, 3, 4.4);
       const close = Math.min(W * .62, H * .78) / .385;
       scale = Math.exp(mix(Math.log(close * mix(.94, 1, ease(t, 0, 1.3))), Math.log(full), out));
-      focus = [mix(LOGO[0], .5, out), mix(LOGO[1], .5, out)];
       x = home[0] * move;
-      y = mix(0, home[1], move);
+      y = home[1] * move;
       print = ease(t, .1, .9);
       lit = ease(t, 1.35, 2.9);
       room = ease(t, 1.9, 3.7);
       extra = Math.sin(ease(t, 1.6, 4.5) * Math.PI * 2) * -.2;
       lampX = mix(-.9, 0, ease(t, 1.3, 3.6)); // the lamp swings in as the room comes up
-      if (t > 3.5) endIntro();
+      if (t > 3.85) endIntro();
       if (t > 4.5) { intro = false; touched = -9999; }
     }
     const idle = !grab && now - touched > 2500;
@@ -467,7 +463,7 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
       gl.useProgram(p.program);
       gl.uniform2f(p.at.size, W, H);
       gl.uniform2f(p.at.at, x, y);
-      gl.uniform2f(p.at.focus, ...focus);
+      gl.uniform2f(p.at.focus, ...LOGO);
       gl.uniform2f(p.at.turn, turn, tip);
       gl.uniform2f(p.at.lamp, lampX, lampY);
       gl.uniform1f(p.at.scale, scale);
