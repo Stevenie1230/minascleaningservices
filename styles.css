@@ -139,7 +139,7 @@ p{text-wrap:pretty}
 .quote-side dl div{padding:.9rem 0;border-top:1px solid var(--line)}
 .quote-side dt{color:var(--soft)}
 .quote-side dd{font-weight:600;font-size:1.2rem}
-.quote-side dd a{text-decoration:none}.quote-side dd a:hover{text-decoration:underline}
+.quote-side dd+dd{margin-top:.35rem}.quote-side dd a{text-decoration:none}.quote-side dd a:hover{text-decoration:underline}
 
 form{background:var(--white);border-radius:var(--r);padding:clamp(1.25rem,3vw,2.5rem);display:grid;grid-template-columns:minmax(0,1fr);gap:1.9rem}
 fieldset{min-width:0;margin:0;padding:0;border:0}

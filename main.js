@@ -161,7 +161,7 @@ document.querySelectorAll('[data-service]').forEach(a => a.addEventListener('cli
 setForm('production');
 
 // ---------- Quote form: writes an email for the visitor to send ----------
-const EMAIL = 'minascleaningservices19@gmail.com';
+const EMAIL = 'info@minascleaningservices.net', COPY = 'minascleaningservices19@gmail.com'; // a request goes to the first, with a copy to the second
 const after = document.getElementById('after');
 const text = document.getElementById('after-text');
 const copy = document.getElementById('copy');
@@ -231,7 +231,7 @@ form.addEventListener('submit', e => {
   after.hidden = false;
   after.focus();
   const subject = `Quote request: ${get('Client')}, ${get('Location')}`;
-  location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
+  location.href = `mailto:${EMAIL}?cc=${COPY}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, '\r\n'))}`;
 });
 
 copy.addEventListener('click', async () => {
