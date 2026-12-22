@@ -4,9 +4,10 @@ The website for Mina's Cleaning Services. Plain HTML, CSS and JavaScript with no
 
 - `index.html`: all the text, the services and the contact details
 - `styles.css`: colors, type and layout
-- `main.js`: the quote form, and the photo links that fill part of it in
+- `main.js`: the menu, the before and after sliders, the scroll movement and the quote form
 - `logo.svg`, `favicon.svg`: the logo, traced from a 500 px PNG. Replace them if the original vector file turns up.
-- `images/`: photos. The current ones are licensed stock, credited in the page footer. Swap in real job photos under the same file names, then update the credits.
+- `images/`: photos. `job-*`, `before-*`, `after-*` and `video-*` are Mina's own jobs, captured from the business's Instagram. Replace them with the original files under the same names when you have them. `carpet`, `kitchen` and `restroom` are licensed stock, credited in the page footer.
+- Partners: that section in `index.html` is hidden until there are real names. Add the logos and remove `hidden`.
 - `og.png`: the picture shown when someone shares the link
 - `CNAME`: ties the site to its domain. Don't delete it.
 

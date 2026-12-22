@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mina's Cleaning Services | Professional cleaning and restoration in Los Angeles County</title>
-<meta name="description" content="Family-owned cleaning and restoration company serving TV and film productions, commercial properties and residential clients in Los Angeles County. (877) 940-6462.">
+<meta name="description" content="Professional cleaning and restoration for TV and film productions, commercial properties and residential clients in Los Angeles County. (877) 940-6462.">
 <link rel="canonical" href="https://minascleaningservices.net/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://minascleaningservices.net/">
@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
 {
@@ -29,6 +29,7 @@
   "areaServed": { "@type": "AdministrativeArea", "name": "Los Angeles County, California" }
 }
 </script>
+<script>document.documentElement.className="js"</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,146 +37,124 @@
 <header class="bar" id="top">
   <div class="wrap bar-in">
     <a class="logo" href="#top"><img src="logo.svg" alt="Mina's Cleaning Services" width="102" height="84"></a>
-    <nav aria-label="Main">
+    <nav aria-label="Main" id="menu">
+      <a href="#about">About us</a>
+      <a href="#work">Our work</a>
+      <a href="#before-after">Before &amp; after</a>
       <a href="#services">Services</a>
-      <a href="#production">TV &amp; Film</a>
-      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
     </nav>
     <a class="bar-phone" href="tel:+18779406462">(877) 940-6462</a>
     <a class="btn bar-btn" href="#contact">Get a quote</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
 </header>
 
 <main id="main">
   <section class="hero">
-    <div class="wrap hero-in">
-      <div class="hero-text">
-        <h1>Professional cleaning &amp; restoration services you can trust</h1>
-        <p>Proudly serving TV &amp; film productions, commercial properties, and residential clients with reliable, high-quality cleaning solutions.</p>
-        <div class="actions"><a class="btn" href="#contact">Get a quote</a><a class="btn btn-line" href="tel:+18779406462">Call (877) 940-MINA</a></div>
+    <div class="hero-text">
+      <h1>Mina's Cleaning Services</h1>
+      <p>Professional cleaning and restoration for TV and film productions, businesses and homes across Los Angeles County.</p>
+      <div class="actions"><a class="btn btn-navy" href="#contact">Get a quote</a><a class="btn" href="tel:+18779406462">Call us</a></div>
+    </div>
+    <div class="ba" data-intro>
+        <img src="images/after-door.jpg" alt="The same metal building after cleaning, with a white door" width="747" height="890" fetchpriority="high">
+        <img class="ba-before" src="images/before-door.jpg" alt="Metal building stained with paint and dirt before cleaning" width="747" height="890" fetchpriority="high">
+        <input type="range" min="0" max="100" value="50" aria-label="Slide to compare before and after">
+        <span class="ba-line"><i><svg viewBox="0 0 30 18" width="30" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2 2 9l7 7M21 2l7 7-7 7"/></svg></i></span>
+        <span class="tag tag-b">Before</span><span class="tag tag-a">After</span>
       </div>
-      <div class="hero-photos">
-        <img src="images/room.jpg" alt="Bright white room with a long table and a blue sofa" width="1800" height="1200" fetchpriority="high">
-        <img src="images/set.jpg" alt="Film crew and lights outside a historic building in downtown Los Angeles" width="1500" height="1000" >
-      </div>
+  </section>
+
+  <section class="about wrap" id="about">
+    <h2 class="rise">About us</h2>
+    <div class="about-text rise">
+      <p class="lead">We are a professional cleaning and restoration company built on trust, hard work and pride in what we do.</p>
+      <p>We started with a simple goal: to provide reliable, high-quality cleaning that clients can depend on every time. Through dedication, consistency and attention to detail, we've built lasting relationships with clients across multiple industries.</p>
+      <p>On set, we understand the fast pace of production and work closely with crews so locations stay clean, safe and ready for work. We bring the same care to commercial properties, homes and event venues.</p>
     </div>
   </section>
 
-  <section class="services wrap" id="services">
-    <h2>Services</h2>
-    <ul class="cards-s">
-      <li>
-        <a href="#contact" data-service="On-set &amp; emergency clean-up">
-          <img src="images/park.jpg" alt="Film crew working under palm trees in a Los Angeles park" width="1200" height="800" loading="lazy">
-          <h3>On-set &amp; emergency clean-up</h3>
-          <p>Fast, dependable cleaning support when timing matters most.</p>
-          <span class="go">Get a quote</span>
-        </a>
-      </li>
-      <li>
-        <a href="#contact" data-service="Trash sweeps">
-          <img src="images/sweeps.jpg" alt="Clear, freshly washed street with cones in front of a Hollywood building" width="1100" height="733" loading="lazy">
-          <h3>Trash sweeps</h3>
-          <p>Efficient removal of debris to keep properties clean and presentable.</p>
-          <span class="go">Get a quote</span>
-        </a>
-      </li>
-      <li>
-        <a href="#contact" data-service="Pressure &amp; power washing">
-          <img src="images/pressure.jpg" alt="Pressure washer cleaning brick paving" width="960" height="640" loading="lazy">
-          <h3>Pressure &amp; power washing</h3>
-          <p>Safe and effective exterior cleaning. Hot water is available for oil, grease, tire marks and other stubborn substances.</p>
-          <span class="go">Get a quote</span>
-        </a>
-      </li>
-      <li>
-        <a href="#contact" data-service="Window cleaning">
-          <img src="images/windows.jpg" alt="Squeegee pulling water down a window" width="1100" height="733" loading="lazy">
-          <h3>Window cleaning</h3>
-          <p>Professional window cleaning for clear, spotless results.</p>
-          <span class="go">Get a quote</span>
-        </a>
-      </li>
-      <li>
-        <a href="#contact" data-service="Carpet &amp; upholstery">
-          <img src="images/carpet.jpg" alt="Vacuuming a living room floor and rug" width="1100" height="733" loading="lazy">
-          <h3>Carpet &amp; upholstery</h3>
-          <p>Professional deep cleaning and sanitizing.</p>
-          <span class="go">Get a quote</span>
-        </a>
-      </li>
-      <li>
-        <a href="#contact" data-service="Restroom attendant">
-          <img src="images/restroom.jpg" alt="Clean restroom counter with sinks and mirrors" width="1100" height="733" loading="lazy">
-          <h3>Restroom attendant</h3>
-          <p>Ensuring facilities remain clean, stocked, and presentable throughout your event.</p>
-          <span class="go">Get a quote</span>
-        </a>
-      </li>
-      <li>
-        <a href="#contact" data-service="Commercial &amp; residential cleaning">
-          <img src="images/kitchen.jpg" alt="Spotless white kitchen" width="1100" height="733" loading="lazy">
-          <h3>Commercial &amp; residential cleaning</h3>
-          <p>Reliable service tailored to your property's needs.</p>
-          <span class="go">Get a quote</span>
-        </a>
-      </li>
+  <section class="work wrap" id="work">
+    <h2 class="rise">Our work</h2>
+    <ul>
+      <li class="rise"><figure><div class="ph"><img src="images/job-glass.jpg" alt="Mina's crew member cleaning the windows of a glass building downtown" width="1024" height="1028" loading="lazy"></div><figcaption><h3>Location prep</h3><p>Trash sweep, power wash and window cleaning, done and ready for production.</p></figcaption></figure></li>
+      <li class="rise"><figure><div class="ph"><img src="images/job-garage.jpg" alt="Mina's truck and hoses in a large parking garage" width="819" height="1215" loading="lazy"></div><figcaption><h3>LA Convention Center</h3><p>Tire marks removed from the concrete.</p></figcaption></figure></li>
+      <li class="rise"><figure><div class="ph"><img src="images/job-street.jpg" alt="Clear street under an overpass" width="819" height="1175" loading="lazy"></div><figcaption><h3>Before the crew arrives</h3><p>Cleaned up and made safe ahead of the shoot.</p></figcaption></figure></li>
     </ul>
   </section>
 
-  <section class="who" id="who">
-    <div class="wrap">
-      <h2>Who we clean for</h2>
-      <ul class="who-list">
-        <li><a href="#contact" data-client="production"><img src="images/backlot.jpg" alt="Production truck and crew setting up in Hollywood" width="1200" height="800" loading="lazy"><h3>Productions</h3><span>TV, film and events</span></a></li>
-        <li><a href="#contact" data-client="residential"><img src="images/home.jpg" alt="Bright living room with a blue sofa" width="1500" height="1000" loading="lazy"><h3>Residential</h3><span>Houses and apartments</span></a></li>
-        <li><a href="#contact" data-client="commercial"><img src="images/office.jpg" alt="White meeting room with a long table" width="1100" height="733" loading="lazy"><h3>Private &amp; commercial</h3><span>Offices, venues and private property</span></a></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="film" id="production">
-    <div class="wrap film-in">
-      <img src="images/crew.jpg" alt="Film lights and crew outside a historic downtown Los Angeles building" width="1400" height="933" loading="lazy">
-      <div>
-        <h2>Trusted by TV &amp; film productions</h2>
-        <p>We are proud to support the TV and film industry, where professionalism, efficiency, and reliability are essential.</p>
-        <p>We understand the fast-paced environment of production sets and work closely with crews to ensure locations remain clean, safe, and ready for work. Our team is dependable, responsive, and committed to meeting the high standards required in production environments.</p>
+  <section class="compare" id="before-after">
+    <div class="wrap compare-in">
+      <div class="ba">
+        <img src="images/after-wall.jpg" alt="The same wall after cleaning" width="770" height="870" loading="lazy">
+        <img class="ba-before" src="images/before-wall.jpg" alt="Metal wall covered in paint and dirt before cleaning" width="770" height="870" loading="lazy">
+        <input type="range" min="0" max="100" value="50" aria-label="Slide to compare before and after">
+        <span class="ba-line"><i><svg viewBox="0 0 30 18" width="30" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2 2 9l7 7M21 2l7 7-7 7"/></svg></i></span>
+        <span class="tag tag-b">Before</span><span class="tag tag-a">After</span>
+      </div>
+      <div class="rise">
+        <h2>Before and after</h2>
+        <p class="lead">Drag the slider to see the same wall before and after we washed it.</p>
+        <p>This metal building was left with paint and dirt after a film shoot. We washed the walls, the doors and the ground in front.</p>
+        <div class="actions"><a class="btn btn-navy" href="#contact" data-service="Pressure &amp; power washing">Get a quote for this</a></div>
       </div>
     </div>
   </section>
 
-  <section class="about" id="about">
-    <div class="wrap about-in">
-      <img src="logo.svg" alt="" width="360" height="296" loading="lazy">
-      <div>
-        <h2>Our story</h2>
-        <p>Mina's Cleaning Services is a family-owned professional cleaning and restoration company built on trust, hard work, and pride in what we do. We started with a simple goal: to provide reliable, high-quality cleaning services that clients can depend on every time.</p>
-        <p>Through dedication, consistency, and attention to detail, we've built lasting relationships with clients across multiple industries.</p>
+  <section class="videos wrap" id="videos">
+    <div class="row rise"><h2>Videos</h2><a href="https://www.instagram.com/minas_cleaning/">See more on Instagram</a></div>
+    <ul>
+      <li class="rise"><a href="https://www.instagram.com/minas_cleaning/reel/DQuUdnID-Dg/" target="_blank" rel="noopener"><div class="ph"><img src="images/video-building.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span></div><h3>Metal building wash</h3><p>Paint and dirt removed after a film shoot</p><span class="vh">Opens on Instagram</span></a></li>
+      <li class="rise"><a href="https://www.instagram.com/minas_cleaning/reel/DQpNt2tgT-l/" target="_blank" rel="noopener"><div class="ph"><img src="images/job-wash.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span></div><h3>Tire mark removal</h3><p>LA Convention Center</p><span class="vh">Opens on Instagram</span></a></li>
+      <li class="rise"><a href="https://www.instagram.com/minas_cleaning/reel/DRN3V_xgZTv/" target="_blank" rel="noopener"><div class="ph"><img src="images/video-street.jpg" alt="" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span></div><h3>Cleared before call time</h3><p>Trash, glass and nails removed</p><span class="vh">Opens on Instagram</span></a></li>
+    </ul>
+  </section>
+
+  <section class="services" id="services">
+    <div class="wrap services-in">
+      <div class="services-list">
+        <h2 class="rise">Services</h2>
+        <ul>
+          <li><a href="#contact" data-service="On-set &amp; emergency clean-up" data-photo="0"><img src="images/job-glass.jpg" alt="" loading="lazy"><span><b>On-set &amp; emergency clean-up</b><small>Fast, dependable cleaning support when timing matters most.</small></span></a></li>
+          <li><a href="#contact" data-service="Trash sweeps" data-photo="1"><img src="images/job-street.jpg" alt="" loading="lazy"><span><b>Trash sweeps</b><small>Efficient removal of debris to keep properties clean and presentable.</small></span></a></li>
+          <li><a href="#contact" data-service="Pressure &amp; power washing" data-photo="2"><img src="images/job-wash.jpg" alt="" loading="lazy"><span><b>Pressure &amp; power washing</b><small>Safe and effective exterior cleaning, with hot water for oil, grease and tire marks.</small></span></a></li>
+          <li><a href="#contact" data-service="Window cleaning" data-photo="3"><img src="images/job-windows.jpg" alt="" loading="lazy"><span><b>Window cleaning</b><small>Professional window cleaning for clear, spotless results.</small></span></a></li>
+          <li><a href="#contact" data-service="Carpet &amp; upholstery" data-photo="4"><img src="images/carpet.jpg" alt="" loading="lazy"><span><b>Carpet &amp; upholstery</b><small>Professional deep cleaning and sanitizing.</small></span></a></li>
+          <li><a href="#contact" data-service="Restroom attendant" data-photo="5"><img src="images/restroom.jpg" alt="" loading="lazy"><span><b>Restroom attendant</b><small>Facilities kept clean, stocked and presentable throughout your event.</small></span></a></li>
+          <li><a href="#contact" data-service="Commercial &amp; residential cleaning" data-photo="6"><img src="images/kitchen.jpg" alt="" loading="lazy"><span><b>Commercial &amp; residential cleaning</b><small>Reliable service tailored to your property's needs.</small></span></a></li>
+        </ul>
       </div>
-    </div>
-    <div class="wrap about-more">
-      <div>
-        <h3>Professional services for every environment</h3>
-        <p>In addition to production support, we provide cleaning services for commercial properties, residential clients, and event venues. No matter the size or scope of the job, we approach every project with professionalism and care.</p>
-      </div>
-      <div>
-        <h3>Our commitment</h3>
-        <p>We believe that trust is earned through consistent, dependable service. As a family-run business, we take pride in our work and treat every property with respect and attention to detail.</p>
+      <div class="services-photo" aria-hidden="true">
+        <img src="images/job-glass.jpg" alt="" loading="lazy" class="on">
+        <img src="images/job-street.jpg" alt="" loading="lazy">
+        <img src="images/job-wash.jpg" alt="" loading="lazy">
+        <img src="images/job-windows.jpg" alt="" loading="lazy">
+        <img src="images/carpet.jpg" alt="" loading="lazy">
+        <img src="images/restroom.jpg" alt="" loading="lazy">
+        <img src="images/kitchen.jpg" alt="" loading="lazy">
       </div>
     </div>
   </section>
 
-  <div class="la"><img src="images/la.jpg" alt="Downtown Los Angeles skyline seen from Griffith Observatory" width="1800" height="692" loading="lazy"></div>
+  <!-- Partners: hidden until there are real names to show. Replace each <li> with a
+       company's logo or name (only companies that agreed), then remove "hidden". -->
+  <section class="partners wrap" id="partners" hidden>
+    <h2 class="rise">Partners we've worked with</h2>
+    <ul class="rise">
+      <li>Partner logo</li><li>Partner logo</li><li>Partner logo</li><li>Partner logo</li><li>Partner logo</li><li>Partner logo</li>
+    </ul>
+  </section>
 
   <section class="quote" id="contact">
     <div class="wrap quote-in">
       <div class="quote-side">
-        <h2>Need professional cleaning services?</h2>
-        <p>Contact us today for reliable, professional service you can trust. For emergency clean-up, please call.</p>
+        <h2>Get a quote or contact us</h2>
+        <p>Tell us what needs cleaning. For emergency clean-up, please call.</p>
         <dl>
           <div><dt>Phone</dt><dd><a href="tel:+18779406462">(877) 940-6462</a></dd></div>
           <div><dt>Email</dt><dd><a href="mailto:minascleaningservices19@gmail.com">minascleaningservices19<wbr>@gmail.com</a></dd></div>
+          <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/minas_cleaning/">@minas_cleaning</a></dd></div>
           <div><dt>Service area</dt><dd>Los Angeles County</dd></div>
         </dl>
       </div>
@@ -234,28 +213,19 @@
     <img src="logo.svg" alt="" width="102" height="84" loading="lazy">
     <p>© 2026 Mina's Cleaning Services<br>Los Angeles County</p>
     <details class="credits"><summary>Photo credits</summary>
-      <p>Stock photos, cropped and lightly brightened.</p>
+      <p>Job photos by Mina's Cleaning Services. These three are stock photos, cropped and lightly brightened:</p>
       <ul>
-        <li><a href="https://commons.wikimedia.org/wiki/File:White_minimal_interior_(Unsplash).jpg">Bright white room</a> by Breather, CC0</li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg">Living room</a> by Jarosław Ceborski, CC0</li>
         <li><a href="https://commons.wikimedia.org/wiki/File:Kitchen_(Unsplash).jpg">Kitchen</a> by Naomi Hébert, CC0</li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Stylish_meeting_room_(Unsplash).jpg">Meeting room</a> by Breather, CC0</li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Farmers_and_Merchants_Bank_film_shoot,_Los_Angeles.jpg">Film shoot, downtown Los Angeles</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:On_location_at_MacArthur_Park_1.jpg">Film crew in the park</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Setting_up_a_shoot_at_the_Hollywood_Athletic_Club.jpg">Hollywood street</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Driveway-Cleaning-1-1.jpg">Pressure washing</a> by Cvcuk, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Cleaning_windows.jpg">Window cleaning</a> by Andrés Nieto Porras, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
         <li><a href="https://commons.wikimedia.org/wiki/File:Person_cleaning_living_room_floor_with_vacuum_cleaner_in_modern_home.jpg">Vacuuming</a> by Nenad Stojković, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
         <li><a href="https://commons.wikimedia.org/wiki/File:Mirrors_and_washbasins_in_public_male_toilet_at_Trondheim_Airport_Værnes,_Norway,_2018-03-05_IMG_5499.jpg">Restroom</a> by Wolfmann, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Skyline_of_Los_Angeles_from_Griffith_Observatory_dllu.jpg">Los Angeles skyline</a> by Daniel L. Lu, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
       </ul>
     </details>
   </div>
 </footer>
 
 <div class="callbar">
-  <a class="btn btn-line" href="tel:+18779406462">Call</a>
-  <a class="btn" href="#contact">Get a quote</a>
+  <a class="btn" href="tel:+18779406462">Call</a>
+  <a class="btn btn-navy" href="#contact">Get a quote</a>
 </div>
 <script src="main.js" defer></script>
 </body>
