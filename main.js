@@ -272,7 +272,7 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   if (!gl) return noShirt();
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   const d = spot.dataset;
-  const [bin, ...pictures] = await Promise.all([fetch(d.depth).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), load(spot.querySelector('img').src), load(d.light), load(d.logo)]);
+  const [bin, ...pictures] = await Promise.all([fetch(d.depth).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), load(spot.querySelector('img').src), load(d.light), load(d.logo), load(d.cloth)]);
 
   // The picture is 1503 by 1046. x runs right, y up and z toward the viewer, in metres; METRE is how many pixels of the picture one metre is.
   const PIC = [1503, 1046], PIVOT = [740, 420], METRE = 1800, FAR = 2, REST = 18, MARK = [749, 388], TOP = .5 * 1046 / 1503, COLS = 300, ROWS = 209;
@@ -296,18 +296,22 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   const fragment = `#version 300 es
     precision highp float;
     in vec2 U; in vec2 S; out vec4 o;
-    uniform sampler2D photo, light, logo; uniform vec2 lamp, size, at; uniform float lit, print, dim, scale, shade, turn;
+    uniform sampler2D photo, light, logo, cloth; uniform vec2 lamp, size, at; uniform float lit, print, dim, scale, shade, turn;
     void main() {
       vec4 t = texture(photo, U); vec3 map = texture(light, U).rgb; vec2 l = (U * vec2(1503., 1046.) - vec2(470., 170.)) / vec2(560., 436.);
+      float words = smoothstep(.388, .408, l.y) * (1. - smoothstep(.738, .760, l.y));
       vec4 ink = l.x > 0. && l.x < 1. && l.y > 0. && l.y < 1. ? texture(logo, l) : vec4(0.);
       vec3 col = pow(t.rgb / max(t.a, .02), vec3(2.2));
+      float gone = l.x > 0. && l.x < 1. ? words * smoothstep(0., .5, dim) : 0.;                                    // the printed words make room for the real ones
+      col = mix(col, pow(texture(cloth, l).rgb, vec3(2.2)), gone);
+      ink.a *= 1. - gone * step(.001, lit);
       vec3 n = vec3(map.xy * 2. - 1., 0.); n.z = sqrt(max(0., 1. - dot(n.xy, n.xy)));
       n = vec3(n.x * cos(turn) - n.z * sin(turn), n.y, n.x * sin(turn) + n.z * cos(turn));
       vec2 a = (S - vec2(-.02, .10) - lamp * .14) * vec2(1.9, 1.8); float pool = .68 + .62 * exp(-dot(a, a));        // a soft lamp on the back
       float side = .84 + .5 * max(dot(n, normalize(vec3(-.62 + lamp.x * .3, .5, .55))), 0.) - .16;                 // a little more from the upper left
-      vec2 page = (S * scale + at) / size + .5; float under = mix(1., smoothstep(.10, .58, page.x), shade);         // darker where the words are
-      col *= mix(pool * side, .86 + .1 * pool, ink.a) * mix(1., mix(.86, .96, ink.a) * mix(.26, 1., under), dim);
-      float edge = map.b * (1. - ink.a) * smoothstep(-.30, .12, S.y) * (.55 + .45 * abs(n.x)) * mix(1., mix(.5, 1., under), dim);
+      vec2 page = (S * scale + at) / size + .5; vec2 w = (page - vec2(.5, .47)) * vec2(1.7, 2.1); float under = 1. - .45 * exp(-dot(w, w));                // darker where the words are
+      col *= mix(pool * side, .86 + .1 * pool, ink.a) * mix(1., mix(.50, .17, ink.a) * under, dim);
+      float edge = map.b * (1. - ink.a) * smoothstep(-.30, .12, S.y) * (.55 + .45 * abs(n.x)) * mix(1., .8, dim);
       col += vec3(.55, .72, 1.) * edge * .30;                                                                      // thin light around the shirt
       col = pow(col, vec3(1. / 2.2));
       float seen = smoothstep(0., 1., lit * 2.3 - (S.x + .5) * 1.3);                                              // the light comes on from the left
@@ -328,7 +332,7 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('shader');
   gl.useProgram(program);
   const at = name => gl.getUniformLocation(program, name), dyn = Object.fromEntries(['size', 'at', 'lamp', 'scale', 'lay', 'lit', 'print', 'dim', 'turn', 'shade'].map(k => [k, at(k)]));
-  ['photo', 'light', 'logo'].forEach((n, i) => gl.uniform1i(at(n), i));
+  ['photo', 'light', 'logo', 'cloth'].forEach((n, i) => gl.uniform1i(at(n), i));
 
   // ----- A net over the picture, raised by the depth of each point -----
   const net = new Float32Array(COLS * ROWS * 3), corners = [];
@@ -384,6 +388,8 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     touched = performance.now();
   });
 
+  const text = hero.querySelector('.hero-text'), title = text.querySelector('h1');
+
   // ----- Intro -----
   let began = 0;
   const skip = () => { if (intro) { intro = false; hero.style.removeProperty('--glow-x'); endIntro(); } };
@@ -398,27 +404,26 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     const dpr = Math.min(devicePixelRatio, 2), W = canvas.clientWidth, H = canvas.clientHeight;
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-    const s = stage.getBoundingClientRect(), b = spot.getBoundingClientRect(), full = b.width;
+    const full = spot.offsetWidth;
     let turn = REST;
-    const mark = seenAt(...MARK, markZ, REST);
-    const home = [b.left + b.width / 2 - s.left - W / 2 + mark[0] * full, H / 2 - (b.top + b.height / 2 - s.top) + mark[1] * full]; // where the print ends up
+    const home = [0, H / 2 - (text.offsetTop + title.offsetTop + title.offsetHeight / 2 - stage.offsetTop) + 32 / 1503 * full]; // the name of the business takes the place of the words in the print
     let moved = 1, scale = full, x = home[0], y = home[1], lay = 1, lit = 1, print = 0, dim = 1;
     if (intro) {
       began ||= now;
       const t = (now - began) / 1000;
-      const out = ease(t, 1.5, 3.7), move = ease(t, 3.2, 4.8), drop = ease(t, 3.7, 5.2); // aside first, then down under the menu bar
+      const out = ease(t, 1.5, 3.5), move = ease(t, 3.2, 5); // back a little, then in close again as he becomes the background
       const close = Math.min(W * .62, H * .78) / (530 / 1503);
-      scale = Math.exp(mix(Math.log(close * mix(.86, 1.06, ease(t, 0, 1.9))), Math.log(full), out));
-      moved = drop;
+      scale = Math.exp(mix(mix(Math.log(close * mix(.86, 1.06, ease(t, 0, 1.9))), Math.log(Math.min(close * .8, full * .8)), out), Math.log(full), move));
+      moved = move;
       x = home[0] * move;
-      y = home[1] * drop;
+      y = home[1] * move;
       print = ease(t, .1, .9);
       lay = ease(t, 1.1, 2.3); // the flat logo takes the shape of his back
       lit = ease(t, 1.45, 3.1);
       turn = REST * ease(t, 2.5, 4.9);
       dim = ease(t, 3.3, 4.9);
       hero.style.setProperty('--glow', lit);
-      hero.style.setProperty('--glow-x', 50 + 20 * move + '%');
+      hero.style.setProperty('--glow-x', 50 + 4 * move + '%');
       if (t > 4) endIntro();
       if (t > 5.2) { intro = false; touched = -9999; hero.style.removeProperty('--glow-x'); }
     } else {
@@ -431,8 +436,8 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     x -= now_[0] * scale;
     y -= now_[1] * scale;
     if (intro) { // while he is in the middle, keep the top of the picture out of sight
-      const rest = home[1] - mark[1] * full + TOP * full, gap = mix(H / 2 + .012 * scale, rest, moved) - (y + TOP * scale), soft = 60 * (1 - moved);
-      y += (gap + Math.hypot(gap, soft)) / 2;
+      const gap = H / 2 + .012 * scale - (y + TOP * scale);
+      y += (gap + Math.hypot(gap, 60)) / 2 * (1 - moved);
     }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform2f(dyn.size, W, H);
