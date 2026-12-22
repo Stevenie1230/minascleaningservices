@@ -255,7 +255,8 @@ document.querySelectorAll('.work ul, .services ul, .quote').forEach(area => area
 }));
 
 // ---------- The uniform in a dark room, and the intro: logo on black, zoom out to the shirt, shirt moves aside ----------
-// images/shirt.webp is the owner's photo of the shirt, on a sheet turned black. The drawn logo of the first seconds melts into the print in the photo.
+// A 3D model of the uniform. The cloth was draped on a body and lit like a studio photo in Blender, at four angles (images/shirt*.webp).
+// Here those pictures are laid back on the model (images/shirt.bin), so it can turn for real and still look like the studio picture.
 const page = document.documentElement;
 const hero = document.querySelector('.hero');
 const spot = hero.querySelector('.shirt'); // where the shirt ends up; styles.css decides
@@ -270,81 +271,98 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   const gl = !still && canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!gl) return noShirt();
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  const pictures = await Promise.all([load(spot.querySelector('img').src), load(spot.dataset.logo)]);
+  const d = spot.dataset;
+  const [bin, ...pictures] = await Promise.all([fetch(d.model).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), load(d.left), load(spot.querySelector('img').src), load(d.front), load(d.right), load(d.logo)]);
 
-  const common = `#version 300 es
+  // The studio camera, in metres. The pictures were taken with the shirt turned -18, -9, 0 and 8 degrees.
+  const ANGLES = [-18, -9, 0, 8], REST = -9, RATIO = 2860 / 2560, EYE = [0, 2, -.33], AIM = [0, 0, -.39], LENS = 97 / 18, MARK = [-.0085, .1234, -.2525];
+  const unit = v => { const l = Math.hypot(...v); return v.map(n => n / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const ahead = unit(AIM.map((n, i) => n - EYE[i])), right = [-1, 0, 0], up = [0, -ahead[2], ahead[1]].map(n => n * -1);
+  const turned = (p, deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); return [c * p[0] - n * p[1], n * p[0] + c * p[1], p[2]]; };
+  const seenAt = p => { const v = p.map((n, i) => n - EYE[i]), z = dot(v, ahead); return [dot(v, right) / z * LENS / 2, dot(v, up) / z * LENS / 2]; }; // in picture widths from the middle
+
+  const vertex = `#version 300 es
     precision highp float;
-    uniform sampler2D shirt, logo; uniform vec2 size, at, lamp; uniform float scale, lay, lit, print, dim, time;
-    const vec2 focus = vec2(.4945, .4649); // middle of the print, measured in photo widths from the top left
-    `;
-  const place = `
-    vec4 put(vec2 u) { return vec4(((u - focus) * vec2(scale, -scale) + at) * 2. / size, 0., 1.); }`;
-  const make = (vertex, fragment) => {
-    const program = gl.createProgram();
-    [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, src]) => {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, common + src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
-      gl.attachShader(program, s);
-    });
-    gl.bindAttribLocation(program, 0, 'u');
-    gl.bindAttribLocation(program, 1, 'to');
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('shader');
-    gl.useProgram(program);
-    gl.uniform1i(gl.getUniformLocation(program, 'logo'), 1);
-    const at = Object.fromEntries(['size', 'at', 'lamp', 'scale', 'lay', 'lit', 'print', 'dim', 'time', 'pixels'].map(k => [k, gl.getUniformLocation(program, k)]));
-    return { program, at };
-  };
-  // the photo, with one soft light on the print and the rest falling into the dark
-  const photo = make(`
-    in vec2 u; void main() { gl_Position = vec4(u * 2. - 1., 0., 1.); }`, `
-    out vec4 o; uniform vec2 pixels; const vec3 edge = vec3(5., 7., 15.) / 255.; // edge: the page colour
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    layout(location=0) in vec3 p; layout(location=1) in float back; layout(location=2) in vec2 u;
+    uniform vec3 eye, ahead, right, up, middle; uniform vec2 size, at; uniform float scale, lay, turn, lens;
+    out vec3 P; out vec2 U; out vec2 S; out float B;
+    vec3 spin(vec3 q, float r) { float c = cos(r), n = sin(r); return vec3(c * q.x - n * q.y, n * q.x + c * q.y, q.z); }
     void main() {
-      vec2 p = gl_FragCoord.xy / pixels, c = ((p - .5) * size - at) / scale, s = vec2(c.x, -c.y) + focus, t = vec2(s.x, s.y / 1.111);
-      vec2 inside = smoothstep(vec2(0.), vec2(.09, .05), t) * smoothstep(vec2(0.), vec2(.05), 1. - t);
-      vec3 col = pow(texture(shirt, clamp(t, .001, .999)).rgb, vec3(2.2));
-      col = mix(vec3(.0052, .0054, .0060), col, inside.x * inside.y);
-      float bright = smoothstep(.16, .5, dot(col, vec3(.3, .6, .1)));
-      vec2 a = (c - vec2(.03, .05) - lamp * .12) * vec2(1.75, 1.95); float spot = exp(-dot(a, a));
-      float dark = mix(1., .30 + .70 * smoothstep(-.60, -.20, c.x), dim);
-      col *= mix(.20, 1.25, spot) * mix(1., mix(.37, .74, bright), dim) * mix(dark, 1., bright * .5);
-      col = mix(vec3(dot(col, vec3(.25, .6, .15))), col, .82); // a touch less blue, closer to black
-      col = pow(col * lit, vec3(1. / 2.2));
-      col = mix(edge * lit, col, smoothstep(0., .24, p.y));
-      o = vec4(col + (hash(gl_FragCoord.xy + time) - .5) / 140. * lit, 1.);
-    }`);
-  const mark = make(`${place}
-    in vec2 u, to; out vec2 L;
-    void main() { L = u; gl_Position = mix(put(vec2(.3176, .3206) + u * vec2(.3538, .2885)), put(to), lay); }`, `
-    in vec2 L; out vec4 o;
-    void main() { o = texture(logo, L) * print * (1. - smoothstep(.40, .92, lit)); }`);
+      P = p * .9; U = u * .9; B = back;
+      vec3 flatten = middle + right * -U.x + up * (U.y + .245) + ahead * (1. - back) * .2;
+      vec3 v = mix(flatten, spin(P, turn), lay) - eye;
+      float z = dot(v, ahead);
+      S = vec2(dot(v, right), dot(v, up)) / z * lens / 2.;
+      gl_Position = vec4((S * scale + at) * 2. / size, (z - 1.9) / .7, 1.);
+    }`;
+  const fragment = `#version 300 es
+    precision highp float;
+    in vec3 P; in vec2 U; in vec2 S; in float B; out vec4 o;
+    uniform sampler2D s0, s1, s2, s3, logo; uniform vec4 weight, angle; uniform vec3 eye, ahead, right, up; uniform vec2 lamp, size, at;
+    uniform float lens, lit, print, dim, ratio, scale, shade;
+    vec3 look(sampler2D s, float r) {
+      float c = cos(r), n = sin(r); vec3 v = vec3(c * P.x - n * P.y, n * P.x + c * P.y, P.z) - eye;
+      vec2 q = vec2(dot(v, right), dot(v, up)) / dot(v, ahead) * lens / 2.;
+      vec4 t = texture(s, vec2(q.x + .5, .5 - q.y / ratio));
+      return pow(t.rgb / max(t.a, .02), vec3(2.2));
+    }
+    void main() {
+      vec3 col = vec3(0.);
+      if (weight.x > 0.) col += weight.x * look(s0, angle.x);
+      if (weight.y > 0.) col += weight.y * look(s1, angle.y);
+      if (weight.z > 0.) col += weight.z * look(s2, angle.z);
+      if (weight.w > 0.) col += weight.w * look(s3, angle.w);
+      vec4 ink = texture(logo, vec2(.5 - U.x / .335, .5 - (U.y + .245) / .27546)) * step(.5, B);
+      float seen = smoothstep(0., 1., lit * 2.3 - (S.x + .5) * 1.3);          // the light comes on from the left
+      vec2 a = (S - vec2(-.05, .16) - lamp * .16) * vec2(1.5, 1.35); float pool = .55 + .6 * exp(-dot(a, a));
+      vec2 page = (S * scale + at) / size + .5;
+      float under = mix(1., smoothstep(.12, .62, page.x), shade);               // darker where the words are
+      col *= mix(1., pool * mix(.74, .86, ink.a) * mix(.34, 1., under), dim);
+      col += vec3(.0013, .0021, .0062) * (1. - ink.a);                          // the deepest shadows stay navy
+      col = pow(col, vec3(1. / 2.2));
+      vec3 drawn = ink.rgb * print;
+      o = vec4(mix(drawn, col, seen), max(seen, ink.a * print));
+    }`;
+  const program = gl.createProgram();
+  [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, src]) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
+    gl.attachShader(program, s);
+  });
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('shader');
+  gl.useProgram(program);
+  const at = name => gl.getUniformLocation(program, name), dyn = Object.fromEntries(['size', 'at', 'lamp', 'scale', 'lay', 'lit', 'print', 'dim', 'turn', 'weight', 'shade'].map(k => [k, at(k)]));
+  ['s0', 's1', 's2', 's3', 'logo'].forEach((n, i) => gl.uniform1i(at(n), i));
+  Object.entries({ eye: EYE, ahead, right, up, middle: turned(MARK, 0) }).forEach(([k, v]) => gl.uniform3fv(at(k), v));
+  gl.uniform1f(at('lens'), LENS);
+  gl.uniform1f(at('ratio'), RATIO);
+  gl.uniform4fv(at('angle'), ANGLES.map(n => n * Math.PI / 180));
 
-  // ----- Shapes: one square for the photo, and the logo laid exactly over the print -----
-  const shape = (u, to, cols, rows) => {
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    [u, to].forEach((data, i) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, 2, gl.FLOAT, false, 0, 0);
-    });
-    const index = [];
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const a = y * (cols + 1) + x, b = a + cols + 1; index.push(a, b, a + 1, a + 1, b, b + 1); }
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW);
-    return () => { gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); };
-  };
-  const grid = (cols, rows) => { const g = []; for (let y = 0; y <= rows; y++) for (let x = 0; x <= cols; x++) g.push(x / cols, y / rows); return g; };
-  const print = Array.from(new Uint16Array(Uint8Array.from(atob('+FBhUiBV7VEXWYRRW10bUfthu1BJZ2lQiWsxUNJu1FClcspRMXdLUq96n1Jrfe9SsIBeU06F+lMNiotUjI3+VN+QRlX4kxJVdJZIVDmZnlOrnExTOKAQU9Kj5FIup89S1arOUq1QIlbSVLJV9FgOVYddH1T9YbBTXWejU8NrqlP3blpUYnJqVYd2BVb/eUZWpnyNVnp/31Y6gzdX84eJV7uL6FcdjylYXJLwV3KVXVfTmMxWrpyoVk6gg1beo15WSKdFVuaqUFZLUMhZW1R6WaRYmliOXftW32FmVkdmJVdma2lX+27JV+dxw1jSdIlZ63fIWf16+1kXfkNafoF0WoeFk1qViZ1aE421Wp+Qhlo5lB5ahJi4WaSckFlgoKBZ6KOKWUangFnvqopZ8U+kXcNTjl1pV1VdjF2TWrZh8lmTZZNav2meW7ZtIFxhcK1cunJZXd916126eRteRn0DXi2B9V0rhRpeo4gMXsiL411Oj6JdmpNqXWKYFl2SnP9ceaACXe2j3lw7p+Zc5KoDXbxPXGFBU4JhulZWYfJa+GAdYZBePmU8XpFoOV9xa21ggW5AYfRxc2GddZJhmHmXYTN9e2EqgYNhN4V1YeGIY2F/jHlh949oYbuTAWEjmJxgfJycYG6gemD1o0xgJadMYMuqlmC1T9NkJlMXZX9WJmWEWgFlG1+LZI9k+2IcaChjE2sqZH1u+GQZckNlj3VMZVB5F2VCfeRkJIH0ZOSE+mTHiCxlz4xHZaGQFWUBlIhk6JdIZEicOWQooApkyqP3YwmnCGSqqlRk0U8uaHFTfGinVsdohFreaOdeuGh2YxVohmfQZxNrOmh9bq1oIXLuaH91/WjleMho8XyQaPiAnWjQhNNologfaZKM+miWkLJoL5Q2aOWX72frm/ZnyJ/+Z32jJ2jTpgxoeKooaN9PtWvbU9drF1c+bLJakWzrXp9s5WJnbL1mR2zKak5saG57bC5yq2yudahs93h7bNF8cmyygHlslISMbG6IpGx+jHFsgJAsbDSU3mvml5VrmJvda2qfPWwroyNsl6bFa0yq7GvPT1hvEFRTb7RXm28EWwlw2V70b+Jiu2+sZsJvnGrGb0xu4G83cgNw53UCcFV53m80fdhv0oDXb3OE5G+NiPFvqYy5b3+Qcm81lCFv1JcNb1Gbbm8jn+Fv+qLLb4mmoW9QqsRvnk8rcxNUJnMhWIFzJVvUc5VekXMBYydzy2Zoc5tqjHM2bnxzL3KPc+Z1dXNteSxzXn0sc/uAOnOhhGlzz4iic66MenNikF5zDpT6cpiX2XIsmylzQJ+McxujfnObplhzXqpsc4pPO3cSVGB3GliIdzhbgXePXoN39mImd8dmcXeXao13N24+dxZyUXeodTV3XXnydml9Q3cIgTV34oT2dg+JGXemjCV3S5CDd/iTVXdfl812S5v1dsWfH3dZo/d2lKbZdlGq83aTT0x7+1NZe89XIXtpW9168V78evJi1Hq6ZjV7k2ple0luNnsTci97SXXbeht5sXp8fY97CIG5e/GE6Ho7idZ6r4zVekCQOnv8k2p7NZeCeoObnnoSoMh6aKOpen6mp3pIqst6hE/sfuBT536LV79+ZVuDfhNfjX7gYph+p2bafoVqCH9IbiZ/KHIlf0p1kH4VeY1+en1BfxCBfX/thPJ+A4mufmOMqX4SkM5+35O6fhWXLH5ym0t++J9jfnajX36opoR+ZqqpfnxPI4LNUxuCgFcWgilbDIL2XviB2WL3gaZmD4J2ajSCQW5VghRyY4K+dTuCmnlUgnx9hYIVgZGC34RXgqeIJoJKjBSCCZD2gdCT0oFQl+SBQZsTgmifFoIYoyOCkKZDgniqTIJ0T6qFsFOdhWZXlIUEW4yF0F6FhblieIWTZpeFamrJhTxu8oUAcgyGvnX+had5BIZtfQ2GCYEOhtqE94WZiNuFYIy8hRuQjIXRk5aFcpfDhTGbzYUEn7mFrqLIhUam5YVhquuFYk92iY1TZIk6V1uJ4VpPiYhePolmYiqJdGZciXRqxYk/bgyK+HERiq516ol/edGJPX3Oid2A1InNhM+JooipiXaMhoktkGGJ3pNriZ6XlIlbm6aJBZ+SiZmilIkspqaJTKqviUtPQY1qUy6ND1ckjZlaAo0WXs6MC2K+jIFm+YzUapqNV27MjT5xho2WdEmNlHhhjZR8gI1fgIiNW4SPjfeHXo3/iwiNBJDyjPSTCY32lyaNvZtGjS6fXY2iol6NKqZrjUGqdo1FT9mQR1PbkNlWzZAzWpGQ1l2BkBdiwZDkZmCRFWu/kV5uZ5GicKGQu3Lvj+t14Y/OeXqQqX3XkAmD+5BihxiRk4vNkBWQzpAQlAuREJgVkfybA5FynwmRvKIUkTqmHJEyqhuRPU+BlCxTepSsVmeUJlpRlANekpSvYkGVPGfVlSVrv5W1bkaVqHGklC90NJQhdz2UXHp1lEh+npTgg7iUkIislNGMXZTfkH6UcpThlCOYCpX2m+CUep+/lO6ivJRmpsCUSarClCpPGJgXUxSYtFYXmIZaMpipXqWYNWNymVVnqpk6a3aZWm8PmWJz0JhjdqWYCnldmNZ8KZgXgS+Y+4X9l7GKhJfcjj+XQZKDl1SVCph0mFiY+JtJmIKfQJgUo0GYj6ZHmGmqSJgcTwicEVMMnMpWI5zQWlmc+V7AnBxjK503Z3CdV2tWnfxvGJ0KdAidE3fJnLt6TJy6fxKcMYPem5qHZpt8jLeaXJCImoGTx5r4lWabxJjRmxac9ZucnwScN6MPnLSmEpyQqhCc'), c => c.charCodeAt(0)).buffer), v => v / 65535);
-  const drawPhoto = shape(grid(1, 1), grid(1, 1), 1, 1), drawMark = shape(grid(24, 20), print, 24, 20);
+  // ----- The model -----
+  const [points, corners] = new Uint32Array(bin, 0, 2);
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(bin, 8, points * 12), gl.STATIC_DRAW);
+  [[3, 0], [1, 6], [2, 8]].forEach(([n, from], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.SHORT, true, 12, from); });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(bin, 8 + points * 12, corners), gl.STATIC_DRAW);
+  gl.enable(gl.DEPTH_TEST);
 
   const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   pictures.forEach((img, i) => {
+    if (innerWidth < 700 && img.naturalWidth > 1400 && i < 4) { // phones do not need the full size
+      const c = document.createElement('canvas'), k = 1440 / img.naturalWidth;
+      c.width = 1440;
+      c.height = Math.round(img.naturalHeight * k);
+      const x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(img, 0, 0, c.width, c.height);
+      img = c;
+    }
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -354,15 +372,13 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   });
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const stage = document.createElement('div');
   stage.className = 'stage';
   stage.setAttribute('aria-hidden', 'true');
   stage.append(canvas);
   spot.after(stage);
 
-  // ----- The light and the photo follow the pointer a little -----
+  // ----- The shirt and its light follow the pointer a little -----
   let lampX = 0, lampY = 0, aimX = 0, aimY = 0, touched = -9999, seen = true, running = false;
   hero.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
@@ -374,58 +390,61 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
 
   // ----- Intro -----
   let began = 0;
-  const skip = () => { if (intro) { intro = false; endIntro(); } };
+  const skip = () => { if (intro) { intro = false; hero.style.removeProperty('--glow-x'); endIntro(); } };
   if (intro) {
     hero.querySelector('.skip-intro').addEventListener('click', skip);
     ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, skip, { passive: true, once: true }));
   }
   const ease = (t, a, b) => { const k = Math.min(Math.max((t - a) / (b - a), 0), 1); return k * k * k * (k * (k * 6 - 15) + 10); };
   const mix = (a, b, k) => a + (b - a) * k;
-  const LOGO = [.4945, .4649 / 1.111]; // middle of the print in the photo
-
   const frame = now => {
     if (!seen || document.hidden) { running = false; return; }
     const dpr = Math.min(devicePixelRatio, 2), W = canvas.clientWidth, H = canvas.clientHeight;
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     const s = stage.getBoundingClientRect(), b = spot.getBoundingClientRect(), full = b.width;
-    const home = [b.left + b.width * LOGO[0] - s.left - W / 2, H / 2 - (b.top + b.height * LOGO[1] - s.top)]; // where the print ends up
+    let turn = REST;
+    const mark = seenAt(turned(MARK, REST));
+    const home = [b.left + b.width / 2 - s.left - W / 2 + mark[0] * full, H / 2 - (b.top + b.height / 2 - s.top) + mark[1] * full]; // where the print ends up
     let scale = full, x = home[0], y = home[1], lay = 1, lit = 1, print = 0, dim = 1;
     if (intro) {
       began ||= now;
       const t = (now - began) / 1000;
-      const out = ease(t, 1.5, 3.6), move = ease(t, 3.1, 4.6);
-      const close = Math.min(W * .62, H * .78) / .3538;
-      scale = Math.exp(mix(Math.log(close * mix(.9, 1.04, ease(t, 0, 1.9))), Math.log(full), out));
+      const out = ease(t, 1.5, 3.7), move = ease(t, 3.2, 4.8);
+      const close = Math.min(W * .62, H * .78) / (.335 * LENS / 2 / 1.88);
+      scale = Math.exp(mix(Math.log(close * mix(.86, 1.06, ease(t, 0, 1.9))), Math.log(full), out));
       x = home[0] * move;
       y = home[1] * move;
       print = ease(t, .1, .9);
-      lay = ease(t, .7, 1.45); // the flat logo takes the shape of the print, so the two match when the photo appears
-      lit = ease(t, 1.4, 3.1);
-      dim = ease(t, 3.1, 4.7);
-      if (t > 3.95) endIntro();
-      if (t > 4.7) { intro = false; touched = -9999; }
+      lay = ease(t, 1.1, 2.3); // the flat logo becomes cloth on a body
+      lit = ease(t, 1.45, 3.1);
+      turn = mix(mix(0, 7, ease(t, 1.3, 3)), REST, ease(t, 2.7, 4.9));
+      dim = ease(t, 3.3, 4.9);
+      hero.style.setProperty('--glow', lit);
+      hero.style.setProperty('--glow-x', 50 + 20 * move + '%');
+      if (t > 4.1) endIntro();
+      if (t > 4.9) { intro = false; touched = -9999; hero.style.removeProperty('--glow-x'); }
     } else {
       const idle = now - touched > 2500;
       lampX += ((idle ? Math.sin(now / 3700) * .3 : aimX) - lampX) * .04;
       lampY += ((idle ? 0 : aimY) - lampY) * .04;
-      x -= lampX * 7;
-      y -= lampY * 7;
+      turn = Math.min(Math.max(REST + lampX * 6, -18), 8);
     }
-    [[photo, drawPhoto], [mark, drawMark]].forEach(([p, draw]) => {
-      gl.useProgram(p.program);
-      gl.uniform2f(p.at.size, W, H);
-      gl.uniform2f(p.at.pixels, w, h);
-      gl.uniform2f(p.at.at, x, y);
-      gl.uniform2f(p.at.lamp, lampX, lampY);
-      gl.uniform1f(p.at.scale, scale);
-      gl.uniform1f(p.at.lay, lay);
-      gl.uniform1f(p.at.lit, lit);
-      gl.uniform1f(p.at.print, print);
-      gl.uniform1f(p.at.dim, dim);
-      gl.uniform1f(p.at.time, now / 1000 % 60);
-      if (p === photo || print) draw();
+    const now_ = seenAt(turned(MARK, turn)), pinned = lay; // the print stays put while the shirt turns around it
+    const flatMark = seenAt(MARK);
+    x -= mix(flatMark[0], now_[0], pinned) * scale;
+    y -= mix(flatMark[1], now_[1], pinned) * scale;
+    const weight = ANGLES.map((a, i) => {
+      const before = ANGLES[i - 1] ?? -99, after = ANGLES[i + 1] ?? 99;
+      return Math.max(0, turn <= a ? (turn - before) / (a - before) : (after - turn) / (after - a));
     });
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform2f(dyn.size, W, H);
+    gl.uniform2f(dyn.at, x, y);
+    gl.uniform2f(dyn.lamp, lampX, lampY);
+    gl.uniform4fv(dyn.weight, weight);
+    Object.entries({ scale, lay, lit, print, dim, turn: turn * Math.PI / 180, shade: W > 820 ? 1 : 0 }).forEach(([k, v]) => gl.uniform1f(dyn[k], v));
+    gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_SHORT, 0);
     hero.classList.add('live');
     requestAnimationFrame(frame);
   };
