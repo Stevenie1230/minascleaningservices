@@ -300,8 +300,8 @@ footer{border-top:1px solid var(--line)}
 
 /* ===== Uniform homepage: the back of the shirt fills the top of the page ===== */
 .hero{position:relative;display:flex;align-items:center;min-height:max(600px,min(100svh - var(--bar),1000px));padding:0;isolation:isolate;overflow-x:clip}
-.hero::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:34%;background:linear-gradient(transparent,#090e26 92%);pointer-events:none}
-.shirt{position:absolute;z-index:-2;left:71%;top:50%;height:min(100%,54vw);aspect-ratio:1;transform:translate(-50%,-50%)}
+.hero::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:9%;background:linear-gradient(transparent,#090e26 92%);pointer-events:none}
+.shirt{position:absolute;z-index:-2;left:71%;top:47%;height:min(86%,52vw);aspect-ratio:1;transform:translate(-50%,-50%)}
 .shirt img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none}
 .stage{position:absolute;z-index:-2;inset:calc(-1*var(--bar) - 2px) 0 -2px;overflow:hidden;pointer-events:none}
 .stage canvas{display:block;width:100%;height:100%}
@@ -332,12 +332,12 @@ html:not(.intro) .skip-intro{display:none}
   .compare-head,.pair{grid-template-columns:minmax(0,1fr)}
   .hero{align-items:flex-end;min-height:min(100svh - var(--bar),1040px)}
   .hero::before{background:radial-gradient(90% 46% at 50% 36%,#1e2e5d 0,#0d1430 50%,#090e26 100%)}
-  .hero::after{height:58%;background:linear-gradient(transparent,rgba(9,14,38,.92) 58%,#090e26)}
-  .shirt{left:50%;top:.75rem;height:auto;width:min(96vw,64svh);transform:translateX(-50%)}
+  .hero::after{height:40%;background:linear-gradient(transparent,rgba(9,14,38,.9) 40%,#090e26)}
+  .shirt{left:50%;top:1rem;height:auto;width:min(100vw,56svh);transform:translateX(-50%)}
   .hero-text{align-self:flex-end;padding-bottom:clamp(2rem,6vw,3.5rem)}.hero .hero-text>*{max-width:36rem}.hero h1 span{display:inline}
   .intro .hero-text{transform:translateY(2rem)}
 }
-@media (max-width:600px){.hero{min-height:max(540px,min(100svh - var(--bar) - 4.5rem,760px))}.hero h1{font-size:clamp(2.7rem,13vw,3.6rem)}.shirt{width:min(104vw,60svh)}.hero-text p{margin-top:1rem}.skip-intro{bottom:1.25rem}}
+@media (max-width:600px){.hero{min-height:max(540px,min(100svh - var(--bar) - 4.5rem,760px))}.hero h1{font-size:clamp(2.7rem,13vw,3.6rem)}.shirt{width:min(104vw,50svh)}.hero-text p{margin-top:1rem}.skip-intro{bottom:1.25rem}}
 
 /* the whole page sits in the same dark navy room */
 :root{--white:#090e26;--mist:#0d1435;--line:#27325c}
