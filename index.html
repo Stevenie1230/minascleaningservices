@@ -24,7 +24,7 @@ try {
   if (!sessionStorage.minasIntro && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     sessionStorage.minasIntro = 1;
     document.documentElement.classList.add('intro');
-    setTimeout(function () { document.documentElement.classList.remove('intro'); }, 10000);
+    setTimeout(function () { document.documentElement.classList.remove('intro'); }, 16000);
   }
 } catch (e) {}
 </script>
@@ -47,8 +47,9 @@ try {
 
 <div id="intro">
   <canvas id="intro-glass" aria-hidden="true"></canvas>
-  <canvas id="intro-foam" aria-hidden="true"></canvas>
-  <canvas id="intro-tool" aria-hidden="true"></canvas>
+  <div class="frame" aria-hidden="true"></div>
+  <div class="tool" id="tool-small" aria-hidden="true"><i></i><i></i></div>
+  <div class="tool" id="tool-wide" aria-hidden="true"><i></i><i></i></div>
   <button type="button" class="skip-intro">Skip intro</button>
 </div>
 
@@ -242,6 +243,7 @@ try {
         <li>Production photo: <a href="https://commons.wikimedia.org/wiki/File:Farmers_and_Merchants_Bank_film_shoot,_Los_Angeles.jpg">film shoot, downtown Los Angeles</a> by Downtowngal, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, cropped</li>
         <li>Residential photo: <a href="https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg">living room</a> by Jarosław Ceborski, CC0, cropped</li>
         <li>Commercial photo: <a href="https://commons.wikimedia.org/wiki/File:Minimalist_meeting_room_(Unsplash).jpg">meeting room</a> by Breather, CC0, cropped</li>
+        <li>View in the intro: <a href="https://commons.wikimedia.org/wiki/File:Downtown_Los_Angeles_and_110_freeway.jpg">downtown Los Angeles and the 110 freeway</a> by Camiloarenivar, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, brightened and cropped</li>
       </ul>
     </details>
   </div>
