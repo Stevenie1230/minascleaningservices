@@ -254,88 +254,139 @@ document.querySelectorAll('.work ul, .services ul, .quote').forEach(area => area
   });
 }));
 
-// ---------- The uniform in 3D, and the intro: logo on black, zoom out to the shirt, shirt moves aside ----------
+// ---------- The uniform in a dark room, and the intro: logo on black, zoom out to the shirt, shirt moves aside ----------
+// images/shirt.webp is the real shirt, cut out of a video, stored as grey tiles: folds (large), outline, two of slopes for the light, depth.
 const page = document.documentElement;
 const hero = document.querySelector('.hero');
 const spot = hero.querySelector('.shirt'); // where the shirt ends up; styles.css decides
 const endIntro = () => page.classList.remove('intro');
+const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); hero.classList.remove('live'); }; // the picture of the shirt stays
 
 (async () => {
   let intro = page.classList.contains('intro');
-  const giveUp = setTimeout(() => { if (!ready) { intro = false; endIntro(); } }, 5000); // slow connection: show the page
   let ready = false;
+  const giveUp = setTimeout(() => { if (!ready) { intro = false; endIntro(); } }, 5000); // slow connection: show the page
   const canvas = document.createElement('canvas');
   const gl = !still && canvas.getContext('webgl2', { alpha: true, antialias: true });
-  if (!gl) return endIntro(); // the picture of the shirt stays
+  if (!gl) return noShirt();
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  let model, pictures;
-  try {
-    [model, ...pictures] = await Promise.all([fetch(spot.dataset.model).then(r => r.ok ? r.arrayBuffer() : Promise.reject()), ...['back', 'chest', 'seams', 'folds'].map(k => load(spot.dataset[k]))]);
-  } catch { return endIntro(); }
+  const pictures = await Promise.all([load(spot.dataset.shirt), load(spot.dataset.logo)]);
 
-  const program = gl.createProgram();
-  [[gl.VERTEX_SHADER, `#version 300 es
-    in vec3 p; in vec3 n; in vec2 u; in float ao, side;
-    uniform vec2 turn, size, at, focus; uniform float scale, drape;
-    out vec3 N, V; out vec2 U; out float A, S;
-    vec3 spin(vec3 v) { float c = cos(turn.x), s = sin(turn.x); v = vec3(v.x*c + v.z*s, v.y, v.z*c - v.x*s); c = cos(turn.y); s = sin(turn.y); return vec3(v.x, v.y*c - v.z*s, v.z*c + v.y*s); }
-    void main() {
-      vec3 sheet = vec3(u.x * .8, u.y * .8 + .381, side < .5 ? .1 : -.1); // laid flat, facing us: how the logo starts
-      vec3 q = spin(mix(sheet, p * .5, drape)); float w = 1. - q.z / 2.6;
-      N = spin(mix(vec3(0., 0., side < .5 ? 1. : -1.), n, drape)); V = vec3(0., 0., 2.6) - q; U = u * .8; A = ao; S = side;
-      gl_Position = vec4(((q.xy - focus * w) * scale + at * w) * 2. / size, -q.z * .5 * w, w);
-    }`],
-  [gl.FRAGMENT_SHADER, `#version 300 es
+  const common = `#version 300 es
     precision highp float;
-    in vec3 N, V; in vec2 U; in float A, S; uniform sampler2D back, chest, seams, folds; uniform float cloth, print; out vec4 o;
+    uniform sampler2D shirt, logo; uniform vec2 size, at, focus, turn, lamp; uniform float scale, lit, print, room, time;`;
+  const tiles = `
+    float tile(vec2 u, vec2 from) { return texture(shirt, (from + clamp(u, .004, .996) * 640.) / vec2(2880., 1920.)).r; }
+    float folds(vec2 u) { return texture(shirt, clamp(u, .002, .998) * 1600. / vec2(2880., 1920.)).r - .55; }
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }`;
+  const place = `
+    vec2 put(vec2 u) { return (u - focus) * vec2(scale, -scale) + at; } // shirt position (0 to 1, from the top left) to pixels from the middle
+    vec4 clip(vec2 u) {
+      float z = texture(shirt, (vec2(1600., 1280.) + clamp(u, .004, .996) * 640.) / vec2(2880., 1920.)).r * .26 - .1;
+      vec2 c = u - vec2(.49, .5); float w = 1. - (z * cos(turn.x) - c.x * sin(turn.x)) * .35;
+      c.x = c.x * cos(turn.x) + z * sin(turn.x); c.y += z * sin(turn.y);
+      return vec4(put(c / mix(1., w, .6) + vec2(.49, .5)) * 2. / size, 0., 1.);
+    }`;
+  const light = `
+    // cloth or print under the lamp: soft key light from the upper left, cool light along the right edge
+    vec3 shade(vec2 u, vec3 base, float sheen) {
+      vec3 n = vec3(tile(u, vec2(2240., 0.)) * 2. - 1., tile(u, vec2(1600., 640.)) * 2. - 1., 0.); n.z = sqrt(max(.02, 1. - dot(n.xy, n.xy)));
+      n = normalize(vec3(n.x + n.z * sin(turn.x) * .8, n.y - n.z * sin(turn.y), n.z));
+      float d = folds(u), f = exp(d * 4.3), fall = 1. - .42 * pow(clamp(u.y, 0., 1.), 1.5);
+      float key = pow(max(0., (dot(n, normalize(vec3(-.5 + lamp.x, .72 + lamp.y, .62))) + .1) / 1.1), 1.5);
+      float right = pow(max(0., dot(n, normalize(vec3(.95, .22, -.02)))), 3.2), left = pow(max(0., dot(n, normalize(vec3(-.92, .42, -.12)))), 2.6);
+      vec3 l = vec3(1.04, 1., .95) * key * 3.1 * fall + vec3(.5, .64, 1.) * (right * 2.2 * (1. - .4 * u.y) + left * 1.1) + vec3(.10, .12, .18) * (.65 + .35 * n.y);
+      float gleam = pow(max(0., dot(n, normalize(vec3(-.3 + lamp.x, .5 + lamp.y, .8)))), 14.) * exp(d * 8.) * fall;
+      return base * l * f + vec3(.45, .6, 1.) * gleam * sheen;
+    }
+    vec3 film(vec3 c) { return pow(c / (1. + c * .25), vec3(1. / 2.2)); }`;
+  const make = (vertex, fragment) => {
+    const program = gl.createProgram();
+    [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, src]) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, common + src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
+      gl.attachShader(program, s);
+    });
+    gl.bindAttribLocation(program, 0, 'u');
+    gl.bindAttribLocation(program, 1, 'to');
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('shader');
+    gl.useProgram(program);
+    gl.uniform1i(gl.getUniformLocation(program, 'logo'), 1);
+    const at = Object.fromEntries(['size', 'at', 'focus', 'turn', 'lamp', 'scale', 'lit', 'print', 'room', 'time'].map(k => [k, gl.getUniformLocation(program, k)]));
+    return { program, at };
+  };
+  // the room: a navy wall in the dark with one lamp on it, the shirt's shadow, and a little dust in the light
+  const wall = make(`
+    in vec2 u; void main() { gl_Position = vec4(u * 2. - 1., 0., 1.); }`, `${tiles}
+    out vec4 o; uniform vec2 fw; const vec3 edge = vec3(9., 14., 38.) / 255.; // fw: canvas in real pixels, edge: the page colour
     void main() {
-      vec3 n = normalize(N), v = normalize(V); bool inside = !gl_FrontFacing; if (inside) n = -n;
-      vec2 b = vec2((U.x + .162) / .324, (-.1 - U.y) / 0.2731), c = vec2((-U.x - 0.0157) / 0.1226, (-0.1248 - U.y) / 0.0113);
-      vec4 ink = S < .5 ? texture(back, b) : texture(chest, c); vec2 k = S < .5 ? b : c;
-      if (inside || any(lessThan(k, vec2(0.))) || any(greaterThan(k, vec2(1.)))) ink = vec4(0.);
-      vec2 m = vec2(clamp(abs(U.x) / .45, .001, .999) * .5 + (S < .5 ? 0. : .5), (.02 - U.y) / .78);
-      vec3 seam = inside ? vec3(0.) : texture(seams, m).rgb;
-      // knit: fine rows that fade out when they get smaller than a pixel
-      vec2 g = U * vec2(5200., 3900.); float near = 1. - smoothstep(.5, 2.2, max(fwidth(g.x), fwidth(g.y)));
-      float knit = sin(g.x + .9 * sin(g.y)) * sin(g.y) * near; float rib = sin(U.x * 1500.) * (1. - smoothstep(.5, 2.4, fwidth(U.x * 1500.)));
-      vec3 base = vec3(.0135, .0185, .048) * (1. + .22 * knit + .16 * rib * seam.g) * (1. - .55 * seam.r);
-      base = mix(base, pow(ink.rgb, vec3(2.2)) * (.5 + .03 * knit), ink.a);
-      vec3 key = normalize(vec3(-.55, .62, .62)), fill = normalize(vec3(.85, .05, .5)), rim = normalize(vec3(.75, .45, -.55));
-      float d = max(0., (dot(n, key) + .18) / 1.18), f = max(0., dot(n, fill)), r = max(0., (dot(n, rim) + .25) / 1.25), e = 1. - max(0., dot(n, v));
-      float occ = A * A;
-      vec3 light = vec3(1.02, 1., .97) * 2.5 * d * mix(occ, 1., .25) + vec3(.55, .7, 1.) * .55 * f * occ + mix(vec3(.10, .12, .2), vec3(.34, .4, .56), n.y * .5 + .5) * occ;
-      // the real shirt's creases, taken from the photos
-      float fold = inside ? 1. : clamp(1. + (texture(folds, vec2((U.x / .9 + .5) * .5 + (S < .5 ? 0. : .5), (.02 - U.y) / .78)).r - .502) * 2.6, .3, 2.);
-      light *= mix(fold, 1., .45 * ink.a);
-      vec3 col = base * light;
-      col += (vec3(.16, .24, .5) * pow(e, 2.5) * (.25 + r) * .55 + vec3(.05, .065, .12) * pow(max(0., dot(n, normalize(key + v))), 14.) * .5) * occ * (1. - .7 * ink.a);
-      if (inside) col *= .32;
-      col = pow(col / (1. + col * .22), vec3(1. / 2.2));
-      vec3 flat_ = ink.rgb * ink.a;
-      col = mix(flat_, col, cloth);
-      o = vec4(col, 1.) * mix(ink.a * print, 1., clamp(cloth * 4., 0., 1.));
-    }`]].forEach(([type, src]) => {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
-    gl.attachShader(program, s);
-  });
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return endIntro();
-  gl.useProgram(program);
+      vec2 p = (gl_FragCoord.xy / fw - .5) * size, c = (p - at) / scale;
+      vec2 s = vec2(c.x, -c.y) + focus; 
+      float pool = exp(-dot((c - vec2(-.12, .1)) * vec2(1.05, 1.15), (c - vec2(-.12, .1)) * vec2(1.05, 1.15)) * 2.1);
+      vec2 q = c - vec2(-1.15, 1.25); float a = atan(q.y, q.x) + .78, beam = exp(-a * a * 9.) * smoothstep(2.9, .3, length(q));
+      float plaster = noise(c * 5.) * .5 + noise(c * 13.) * .3 + noise(c * 41.) * .2;
+      vec3 col = vec3(.0028, .0042, .0150) + vec3(.0060, .0098, .040) * pool * (.7 + .6 * plaster) + vec3(.010, .016, .052) * beam * (.8 + .4 * plaster);
+      float shadow = smoothstep(.0, .9, textureLod(shirt, (vec2(1600., 1280.) + clamp(s - vec2(.07, .05), .01, .99) * 640.) / vec2(2880., 1920.), 4.).r) * step(abs(s.x - .57), .5) * step(abs(s.y - .55), .5);
+      col *= 1. - .62 * shadow;
+      for (int k = 0; k < 2; k++) { // dust
+        vec2 g = c * (5. + float(k) * 4.) + vec2(time * .02, -time * .013 * float(k + 1)), i = floor(g); float h = hash(i + float(k) * 7.);
+        vec2 at_ = vec2(hash(i + 3.), hash(i + 9.)) * .7 + .15; float r = length(fract(g) - at_);
+        col += vec3(.35, .5, 1.) * step(.72, h) * smoothstep(.035, .0, r) * (.5 + .5 * sin(time * .7 + h * 40.)) * (pool * .10 + beam * .16);
+      }
+      col *= room;
+      col = pow(col, vec3(1. / 2.2));
+      col = mix(edge * room, col, smoothstep(0., .22, gl_FragCoord.y / fw.y)); // melts into the page below
+      o = vec4(col + (hash(gl_FragCoord.xy + time) - .5) / 160. * room, 1.);
+    }`);
+  const cloth = make(`${place}
+    in vec2 u; out vec2 U; void main() { U = u; gl_Position = clip(u); }`, `${tiles}${light}
+    in vec2 U; out vec4 o;
+    void main() {
+      float d = tile(U, vec2(1600., 0.)) - .5, soft = max(fwidth(d), .012), mask = smoothstep(-.1 * soft, 1.6 * soft, d - .035);
+      vec2 g = U * vec2(900., 700.); float near = 1. - smoothstep(.6, 2.4, max(fwidth(g.x), fwidth(g.y)));
+      float knit = sin(g.x + .8 * sin(g.y)) * sin(g.y) * near + (noise(U * 620.) - .5) * .8 + (noise(U * vec2(1500., 1300.)) - .5) * .9 * near;
+      vec3 col = shade(U, vec3(.0125, .0185, .052) * (1. + .15 * knit), .045);
+      o = vec4(film(col) * lit, 1.) * mask * smoothstep(0., .25, lit);
+    }`);
+  const mark = make(`${place}
+    in vec2 u, to; out vec2 U, L;
+    void main() {
+      U = to; L = u; vec4 flat_ = vec4(put(vec2(.2222, .1055) + u * vec2(.5337, .4275)) * 2. / size, 0., 1.);
+      gl_Position = mix(flat_, clip(to), smoothstep(0., 1., lit));
+    }`, `${tiles}${light}
+    in vec2 U, L; out vec4 o;
+    void main() {
+      vec4 ink = texture(logo, L); vec3 c = ink.rgb / max(ink.a, .001);
+      vec3 col = film(shade(U, pow(c, vec3(2.2)) * (.62 + .05 * (noise(U * 620.) - .5)), .012));
+      o = vec4(mix(c, col, smoothstep(0., .8, lit)), 1.) * ink.a * print;
+    }`);
 
-  const [points, corners] = new Uint32Array(model, 0, 2);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(model, 8, points * 16), gl.STATIC_DRAW);
-  [['p', 3, gl.SHORT, 0], ['u', 2, gl.SHORT, 6], ['n', 3, gl.BYTE, 10], ['ao', 1, gl.UNSIGNED_BYTE, 13], ['side', 1, gl.UNSIGNED_BYTE, 14]].forEach(([name, count, type, from]) => {
-    const i = gl.getAttribLocation(program, name);
-    gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i, count, type, true, 16, from);
-  });
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(model, 8 + points * 16, corners), gl.STATIC_DRAW);
+  // ----- Shapes: one square for the room, a fine grid for the shirt, and the logo laid along the folds -----
+  const shape = (u, to, cols, rows) => {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    [u, to].forEach((data, i) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 2, gl.FLOAT, false, 0, 0);
+    });
+    const index = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { const a = y * (cols + 1) + x, b = a + cols + 1; index.push(a, b, a + 1, a + 1, b, b + 1); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW);
+    return () => { gl.bindVertexArray(vao); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); };
+  };
+  const grid = (cols, rows) => { const g = []; for (let y = 0; y <= rows; y++) for (let x = 0; x <= cols; x++) g.push(x / cols, y / rows); return g; };
+  const print = Array.from(new Uint16Array(Uint8Array.from(atob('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'), c => c.charCodeAt(0)).buffer), v => v / 65535);
+  const drawWall = shape(grid(1, 1), grid(1, 1), 1, 1), drawCloth = shape(grid(72, 72), grid(72, 72), 72, 72), drawMark = shape(grid(24, 20), print, 24, 20);
+
   const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   pictures.forEach((img, i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -345,24 +396,23 @@ const endIntro = () => page.classList.remove('intro');
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    gl.uniform1i(gl.getUniformLocation(program, ['back', 'chest', 'seams', 'folds'][i]), i);
   });
-  gl.enable(gl.DEPTH_TEST);
-  const at = Object.fromEntries(['turn', 'size', 'at', 'focus', 'scale', 'cloth', 'print', 'drape'].map(k => [k, gl.getUniformLocation(program, k)]));
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const stage = document.createElement('div');
   stage.className = 'stage';
   stage.setAttribute('aria-hidden', 'true');
   stage.append(canvas);
   spot.after(stage);
 
-  // ----- Turning: follows the pointer a little, spins all the way round when dragged -----
-  let turn = 0, tip = 0, aim = 0, aimTip = 0, grab = null, touched = 0, seen = true, running = false;
+  // ----- The shirt and the lamp follow the pointer a little; dragging turns the shirt further -----
+  let turn = 0, tip = 0, aim = 0, aimTip = 0, lampX = 0, lampY = 0, grab = null, touched = -9999, seen = true, running = false;
+  const limit = (v, m) => m * Math.tanh(v / m);
   hero.addEventListener('pointermove', e => {
-    if (grab) { aim = grab.from + (e.clientX - grab.x) / spot.offsetWidth * 3; touched = performance.now(); return; }
-    if (e.pointerType !== 'mouse' || performance.now() - touched < 2500 && Math.abs(aim) > .7) return;
+    if (!grab && e.pointerType !== 'mouse') return;
     const b = hero.getBoundingClientRect();
-    aim = ((e.clientX - b.left) / b.width - .6) * .8;
-    aimTip = ((e.clientY - b.top) / b.height - .5) * .16;
+    aim = grab ? limit(grab.from + (e.clientX - grab.x) / spot.offsetWidth * 1.1, .42) : ((e.clientX - b.left) / b.width - .6) * .34;
+    aimTip = ((e.clientY - b.top) / b.height - .5) * .12;
     touched = performance.now();
   });
   hero.addEventListener('pointerdown', e => { if (!intro && !e.target.closest('a,button')) grab = { x: e.clientX, from: turn }; });
@@ -377,7 +427,7 @@ const endIntro = () => page.classList.remove('intro');
   }
   const ease = (t, a, b) => { const k = Math.min(Math.max((t - a) / (b - a), 0), 1); return k * k * k * (k * (k * 6 - 15) + 10); };
   const mix = (a, b, k) => a + (b - a) * k;
-  const LOGO = [0, .147]; // middle of the back logo on the shirt, in metres
+  const LOGO = [.489, .319]; // middle of the back logo on the shirt
 
   const frame = now => {
     if (!seen || document.hidden) { running = false; return; }
@@ -385,48 +435,53 @@ const endIntro = () => page.classList.remove('intro');
     const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     const s = stage.getBoundingClientRect(), b = spot.getBoundingClientRect();
-    const home = [b.left + b.width / 2 - s.left - W / 2, H / 2 - (b.top + b.height / 2 - s.top)], full = b.height / .80;
-    let scale = full, x = home[0], y = home[1], focus = [0, 0], cloth = 1, print = 1, drape = 1, extra = 0;
+    const home = [b.left + b.width / 2 - s.left - W / 2, H / 2 - (b.top + b.height / 2 - s.top)], full = b.height;
+    let scale = full, x = home[0], y = home[1], focus = [.49, .5], lit = 1, print = 1, room = 1, extra = 0;
     if (intro) {
       began ||= now;
       const t = (now - began) / 1000;
-      const out = ease(t, 1.35, 3.1), move = ease(t, 2.9, 4.2);
-      const close = Math.min(W * .62, H * .78) / .30;
-      scale = Math.exp(mix(Math.log(close * mix(.93, 1, ease(t, 0, 1.3))), Math.log(full), out));
-      focus = [0, mix(LOGO[1], 0, out)];
+      const out = ease(t, 1.3, 3.2), move = ease(t, 3, 4.4);
+      const close = Math.min(W * .62, H * .78) / .52;
+      scale = Math.exp(mix(Math.log(close * mix(.94, 1, ease(t, 0, 1.3))), Math.log(full), out));
+      focus = [mix(LOGO[0], .49, out), mix(LOGO[1], .5, out)];
       x = home[0] * move;
       y = mix(0, home[1], move);
-      cloth = ease(t, 1.45, 2.7);
       print = ease(t, .1, .9);
-      drape = ease(t, 1.1, 2.5);
-      extra = Math.sin(ease(t, 1.5, 4.3) * Math.PI * 2) * -.32;
-      if (t > 3.35) endIntro();
-      if (t > 4.3) { intro = false; touched = 0; }
+      lit = ease(t, 1.35, 2.9);
+      room = ease(t, 1.9, 3.7);
+      extra = Math.sin(ease(t, 1.6, 4.5) * Math.PI * 2) * -.2;
+      lampX = mix(-.9, 0, ease(t, 1.3, 3.6)); // the lamp swings in as the room comes up
+      if (t > 3.5) endIntro();
+      if (t > 4.5) { intro = false; touched = -9999; }
     }
     const idle = !grab && now - touched > 2500;
-    if (idle && Math.abs(aim) > .7) aim = 0;
-    if (idle && !intro) { turn %= Math.PI * 2; if (turn > Math.PI) turn -= Math.PI * 2; if (turn < -Math.PI) turn += Math.PI * 2; }
-    const tx = intro ? extra : idle ? Math.sin(now / 2400) * .3 : aim, ty = idle || intro ? 0 : aimTip;
-    turn = intro ? tx : turn + (tx - turn) * (idle ? .022 : .1);
+    const tx = intro ? extra : idle ? Math.sin(now / 2600) * .13 : aim, ty = idle || intro ? 0 : aimTip;
+    turn = intro ? tx : turn + (tx - turn) * (idle ? .025 : .09);
     tip += (ty - tip) * .06;
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform2f(at.turn, turn, tip);
-    gl.uniform2f(at.size, W, H);
-    gl.uniform2f(at.at, x, y);
-    gl.uniform2f(at.focus, ...focus);
-    gl.uniform1f(at.scale, scale);
-    gl.uniform1f(at.cloth, cloth);
-    gl.uniform1f(at.print, print);
-    gl.uniform1f(at.drape, drape);
-    gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_SHORT, 0);
+    if (!intro) { lampX += ((idle ? Math.sin(now / 3700) * .25 : aim * 2.4) - lampX) * .04; lampY += ((idle ? 0 : -aimTip * 5) - lampY) * .04; }
+    [[wall, drawWall], [cloth, drawCloth], [mark, drawMark]].forEach(([p, draw]) => {
+      gl.useProgram(p.program);
+      gl.uniform2f(p.at.size, W, H);
+      gl.uniform2f(p.at.at, x, y);
+      gl.uniform2f(p.at.focus, ...focus);
+      gl.uniform2f(p.at.turn, turn, tip);
+      gl.uniform2f(p.at.lamp, lampX, lampY);
+      gl.uniform1f(p.at.scale, scale);
+      gl.uniform1f(p.at.lit, lit);
+      gl.uniform1f(p.at.print, print);
+      gl.uniform1f(p.at.room, room);
+      gl.uniform1f(p.at.time, now / 1000 % 3600);
+      if (p === wall) gl.uniform2f(gl.getUniformLocation(p.program, 'fw'), w, h);
+      draw();
+    });
     hero.classList.add('live');
     requestAnimationFrame(frame);
   };
   const go = () => { if (!running && seen && !document.hidden) { running = true; requestAnimationFrame(frame); } };
-  canvas.addEventListener('webglcontextlost', () => { seen = false; stage.remove(); hero.classList.remove('live'); endIntro(); });
+  canvas.addEventListener('webglcontextlost', () => { seen = false; noShirt(); });
   ready = true;
   clearTimeout(giveUp);
   new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; go(); }).observe(hero);
   document.addEventListener('visibilitychange', go);
   go();
-})();
+})().catch(noShirt);
