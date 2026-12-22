@@ -217,7 +217,7 @@ h1{font-size:clamp(2.9rem,14.5vw,4rem)}
 .services li a{grid-template-columns:5.5rem minmax(0,1fr);gap:1rem}
 .services li img{aspect-ratio:1/1}
 .services small{font-size:1rem;line-height:1.4}
-.pt b{font-size:.875rem}.pt.main b{font-size:1rem;left:50%;top:24px;translate:-34% 0}.pt.few:not(.on) b,.mile{display:none}
+.pt b{font-size:.875rem}.pt.main b{font-size:1rem;left:50%;top:24px;translate:-41% 0}.pt.few:not(.on) b,.mile{display:none}
 .partners ul{grid-template-columns:repeat(2,minmax(0,1fr))}.partners li{min-height:6.5rem}
 .two,.cards{grid-template-columns:minmax(0,1fr)}
 .hero .actions{display:none}
