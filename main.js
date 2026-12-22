@@ -55,6 +55,21 @@ document.querySelectorAll('.rise').forEach(el => {
   rise.observe(el);
 });
 
+// ---------- Job videos: silent, play while on screen, tap to pause ----------
+document.querySelectorAll('.clip').forEach(box => {
+  const video = box.querySelector('video'), button = box.querySelector('button');
+  const what = button.getAttribute('aria-label').replace('Play ', '');
+  let stopped = still;
+  const label = () => { box.classList.toggle('playing', !video.paused); button.setAttribute('aria-label', `${video.paused ? 'Play' : 'Pause'} ${what}`); };
+  video.addEventListener('play', label);
+  video.addEventListener('pause', label);
+  button.addEventListener('click', () => { stopped = !video.paused; stopped ? video.pause() : video.play().catch(() => {}); });
+  new IntersectionObserver(seen => {
+    if (!seen.at(-1).isIntersecting) video.pause();
+    else if (!stopped) video.play().catch(() => {});
+  }, { threshold: .4 }).observe(box);
+});
+
 // ---------- The services photo follows the service you point at ----------
 const photos = document.querySelectorAll('.services-photo img');
 document.querySelectorAll('[data-photo]').forEach(a => ['mouseenter', 'focus'].forEach(ev => a.addEventListener(ev, () => {
