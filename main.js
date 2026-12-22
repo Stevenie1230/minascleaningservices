@@ -255,7 +255,7 @@ document.querySelectorAll('.work ul, .services ul, .quote').forEach(area => area
 }));
 
 // ---------- The uniform in a dark room, and the intro: logo on black, zoom out to the shirt, shirt moves aside ----------
-// A 3D model of the uniform. The cloth was draped on a body and lit like a studio photo in Blender, at four angles (images/shirt*.webp).
+// A 3D model of someone wearing the uniform, seen from the back. The cloth was draped on the body and lit like a studio photo in Blender, at four angles (images/shirt*.webp).
 // Here those pictures are laid back on the model (images/shirt.bin), so it can turn for real and still look like the studio picture.
 const page = document.documentElement;
 const hero = document.querySelector('.hero');
@@ -274,8 +274,8 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
   const d = spot.dataset;
   const [bin, ...pictures] = await Promise.all([fetch(d.model).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), load(d.left), load(spot.querySelector('img').src), load(d.front), load(d.right), load(d.logo)]);
 
-  // The studio camera, in metres. The pictures were taken with the shirt turned -18, -9, 0 and 8 degrees.
-  const ANGLES = [-18, -9, 0, 8], REST = -9, RATIO = 2860 / 2560, EYE = [0, 2, -.33], AIM = [0, 0, -.39], LENS = 97 / 18, MARK = [-.0085, .1234, -.2525];
+  // The studio camera, in metres. The pictures were taken with the shirt turned -14, -6, 1 and 8 degrees.
+  const ANGLES = [-14, -6, 1, 8], REST = -6, RATIO = 2640 / 2560, EYE = [0, 2.6, -.26], AIM = [0, 0, -.28], LENS = 123 / 18, MARK = [.0038, .1191, -.2228];
   const unit = v => { const l = Math.hypot(...v); return v.map(n => n / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const ahead = unit(AIM.map((n, i) => n - EYE[i])), right = [-1, 0, 0], up = [0, -ahead[2], ahead[1]].map(n => n * -1);
   const turned = (p, deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); return [c * p[0] - n * p[1], n * p[0] + c * p[1], p[2]]; };
@@ -290,10 +290,12 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
     void main() {
       P = p * .9; U = u * .9; B = back;
       vec3 flatten = middle + right * -U.x + up * (U.y + .245) + ahead * (1. - back) * .2;
-      vec3 v = mix(flatten, spin(P, turn), lay) - eye;
+      vec3 worn = spin(P, turn);
+      if (back < -.5) flatten = worn + ahead * .5;                               // neck and arms wait behind the flat logo
+      vec3 v = mix(flatten, worn, lay) - eye;
       float z = dot(v, ahead);
       S = vec2(dot(v, right), dot(v, up)) / z * lens / 2.;
-      gl_Position = vec4((S * scale + at) * 2. / size, (z - 1.9) / .7, 1.);
+      gl_Position = vec4((S * scale + at) * 2. / size, (z - 2.8) / .9, 1.);
     }`;
   const fragment = `#version 300 es
     precision highp float;
@@ -318,10 +320,12 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
       vec2 page = (S * scale + at) / size + .5;
       float under = mix(1., smoothstep(.12, .62, page.x), shade);               // darker where the words are
       col *= mix(1., pool * mix(.74, .86, ink.a) * mix(.34, 1., under), dim);
-      col += vec3(.0013, .0021, .0062) * (1. - ink.a);                          // the deepest shadows stay navy
+      col += vec3(.0013, .0021, .0062) * (1. - ink.a) * step(-.5, B);                          // the deepest shadows stay navy
       col = pow(col, vec3(1. / 2.2));
       vec3 drawn = ink.rgb * print;
-      o = vec4(mix(drawn, col, seen), max(seen, ink.a * print));
+      float end = B < -.5 ? (1. - smoothstep(-.015, .07, P.z)) * smoothstep(-.56, -.47, P.z) : 1.;              // the neck and the hands fade into the dark
+      o = vec4(mix(drawn, col, seen), max(seen, ink.a * print)) * end;
+      if (o.a < .004) discard;
     }`;
   const program = gl.createProgram();
   [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, src]) => {
@@ -411,14 +415,14 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
       began ||= now;
       const t = (now - began) / 1000;
       const out = ease(t, 1.5, 3.7), move = ease(t, 3.2, 4.8);
-      const close = Math.min(W * .62, H * .78) / (.335 * LENS / 2 / 1.88);
+      const close = Math.min(W * .62, H * .78) / (.335 * LENS / 2 / 2.48);
       scale = Math.exp(mix(Math.log(close * mix(.86, 1.06, ease(t, 0, 1.9))), Math.log(full), out));
       x = home[0] * move;
       y = home[1] * move;
       print = ease(t, .1, .9);
       lay = ease(t, 1.1, 2.3); // the flat logo becomes cloth on a body
       lit = ease(t, 1.45, 3.1);
-      turn = mix(mix(0, 7, ease(t, 1.3, 3)), REST, ease(t, 2.7, 4.9));
+      turn = mix(mix(1, 6, ease(t, 1.3, 3)), REST, ease(t, 2.7, 4.9));
       dim = ease(t, 3.3, 4.9);
       hero.style.setProperty('--glow', lit);
       hero.style.setProperty('--glow-x', 50 + 20 * move + '%');
@@ -428,7 +432,7 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
       const idle = now - touched > 2500;
       lampX += ((idle ? Math.sin(now / 3700) * .3 : aimX) - lampX) * .04;
       lampY += ((idle ? 0 : aimY) - lampY) * .04;
-      turn = Math.min(Math.max(REST + lampX * 6, -18), 8);
+      turn = Math.min(Math.max(REST + lampX * 6, -14), 8);
     }
     const now_ = seenAt(turned(MARK, turn)), pinned = lay; // the print stays put while the shirt turns around it
     const flatMark = seenAt(MARK);
