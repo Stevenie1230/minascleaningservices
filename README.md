@@ -7,7 +7,7 @@ The website for Mina's Cleaning Services. Plain HTML, CSS and JavaScript with no
 - `main.js`: the menu, the before and after sliders, the scroll movement and the quote form
 - `logo.svg`, `favicon.svg`: the logo, traced from a 500 px PNG. Replace them if the original vector file turns up.
 - `images/`: photos. `job-*`, `before-*`, `after-*` and `video-*` are Mina's own jobs, captured from the business's Instagram. Replace them with the original files under the same names when you have them. `carpet`, `kitchen` and `restroom` are CC0 stock photos, which need no credit. Check the license before adding any other stock photo.
-- The service area map is an SVG in `index.html`, drawn from US county boundaries.
+- The service area map is an SVG in `index.html` (California county shapes, Natural Earth highways) with one circle, 120 miles around downtown Los Angeles. `places.js` lets visitors check a city or ZIP. To change the radius, change `data-miles`, the circle and the text together.
 - Partners: that section in `index.html` is hidden until there are real names. Add the logos and remove `hidden`.
 - `og.png`: the picture shown when someone shares the link
 - `CNAME`: ties the site to its domain. Don't delete it.

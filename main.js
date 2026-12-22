@@ -61,13 +61,63 @@ document.querySelectorAll('[data-photo]').forEach(a => ['mouseenter', 'focus'].f
   photos.forEach((p, i) => p.classList.toggle('on', i === +a.dataset.photo));
 })));
 
-// ---------- Service area map: point at or tap a city to find it ----------
-const cities = document.querySelectorAll('[data-go]');
-function pickCity(name) {
-  cities.forEach(b => b.setAttribute('aria-pressed', b.dataset.go === name));
-  document.querySelectorAll('.pt').forEach(p => p.classList.toggle('on', p.dataset.city === name));
+// ---------- Service area map: check a city or ZIP against the radius ----------
+const near = document.getElementById('near-me');
+const nearOut = document.getElementById('near-out');
+const found = document.getElementById('found');
+const REACH = +near.dataset.miles;
+let places; // places.js holds every California ZIP; it loads the first time someone checks
+function loadPlaces() {
+  return places ||= new Promise((ok, fail) => {
+    const s = document.createElement('script');
+    s.src = 'places.js';
+    s.onload = () => {
+      const zips = {}, towns = {};
+      PLACES.split('|').forEach(row => {
+        const [name, ...rest] = row.split(';');
+        const spots = rest.map(r => { const [z, la, lo] = r.split(','); return zips[z] = { name: `${name} ${z}`, la: la / 100, lo: -lo / 100 }; });
+        const mean = k => spots.reduce((t, s) => t + s[k], 0) / spots.length;
+        towns[name.toLowerCase()] = { name, la: mean('la'), lo: mean('lo') };
+      });
+      ok({ zips, towns });
+    };
+    s.onerror = () => { places = null; fail(); };
+    document.head.append(s);
+  });
 }
-cities.forEach(b => ['mouseenter', 'focus', 'click'].forEach(ev => b.addEventListener(ev, () => pickCity(b.dataset.go))));
+function milesFromLA(la, lo) {
+  const r = Math.PI / 180, a = Math.sin((la - 34.0522) * r / 2) ** 2 + Math.cos(la * r) * Math.cos(34.0522 * r) * Math.sin((lo + 118.2437) * r / 2) ** 2;
+  return 7917.5 * Math.asin(Math.sqrt(a));
+}
+async function checkPlace(text) {
+  const typed = text.trim().toLowerCase().replace(/,?\s+(ca|california)$/, '').replace(/\s+/g, ' ').replace(/^(\d{5})-\d{4}$/, '$1');
+  const call = 'Call us at (877) 940-6462';
+  if (!typed) return;
+  let spot;
+  try {
+    const { zips, towns } = await loadPlaces();
+    spot = Object.hasOwn(zips, typed) ? zips[typed] : Object.hasOwn(towns, typed) ? towns[typed] : null;
+  } catch { nearOut.textContent = `The checker didn't load. ${call} and we'll tell you.`; return; }
+  const dot = spot && [...document.querySelectorAll('.pt[data-city]')].find(p => p.dataset.city === spot.name);
+  document.querySelectorAll('.pt[data-city]').forEach(p => p.classList.toggle('on', p === dot));
+  document.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', !!spot && b.dataset.go === spot.name));
+  found.hidden = true;
+  if (!spot) { nearOut.textContent = `We couldn't find that place in California. Check the spelling, or try a ZIP code.`; return; }
+  const miles = Math.round(milesFromLA(spot.la, spot.lo));
+  nearOut.textContent = miles > REACH ? `${spot.name} is about ${miles} miles from downtown LA, outside our usual area. ${call} to ask.`
+    : miles < 5 ? `Yes, we cover ${spot.name}.` : `Yes, we cover ${spot.name}. It's about ${miles} miles from downtown LA.`;
+  const [x0, x1, y0, y1] = document.querySelector('.map').dataset.box.split(',').map(Number);
+  const x = (spot.lo - x0) / (x1 - x0), y = (y1 - spot.la) / (y1 - y0);
+  if (!dot && x > .02 && x < .98 && y > .02 && y < .98) {
+    found.style.cssText = `left:${x * 100}%;top:${y * 100}%`;
+    found.className = `pt found ${miles < 25 ? 't' : x > .55 ? 'l' : 'r'}`; // close to downtown the label goes above, clear of "Los Angeles"
+    found.firstChild.textContent = spot.name;
+    found.hidden = false;
+  }
+}
+near.hidden = false;
+near.addEventListener('submit', e => { e.preventDefault(); checkPlace(near.querySelector('input').value); });
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { near.querySelector('input').value = b.dataset.go; checkPlace(b.dataset.go); }));
 
 // The quote form adapts to who is asking: data-client / data-key = production | residential | commercial.
 const form = document.getElementById('quote-form');
