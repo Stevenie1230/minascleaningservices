@@ -10,6 +10,12 @@ menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')
 menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
 
+// ---------- The bar is see-through over the video, white after it ----------
+const bar = document.querySelector('.bar');
+const onScroll = () => bar.classList.toggle('over', scrollY < innerHeight * .7);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
 // ---------- Before and after sliders ----------
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.ba').forEach(box => {
@@ -54,6 +60,29 @@ document.querySelectorAll('.rise').forEach(el => {
   el.style.setProperty('--d', i * .12 + 's');
   rise.observe(el);
 });
+
+// ---------- The film at the top: loads after the photo, wide or tall to fit the screen ----------
+const film = document.getElementById('film');
+const filmBtn = document.getElementById('film-btn');
+if (!still) {
+  const v = document.createElement('video');
+  Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true });
+  v.setAttribute('aria-hidden', 'true');
+  v.src = matchMedia('(max-aspect-ratio: 4/5)').matches ? 'videos/hero-tall.mp4' : 'videos/hero-wide.mp4';
+  v.addEventListener('playing', () => { filmBtn.hidden = false; filmBtn.classList.add('playing'); }, { once: true });
+  film.append(v);
+  v.play().catch(() => {});
+  filmBtn.addEventListener('click', () => {
+    v.paused ? v.play() : v.pause();
+    filmBtn.classList.toggle('playing', !v.paused);
+    filmBtn.setAttribute('aria-label', `${v.paused ? 'Play' : 'Pause'} background video`);
+  });
+}
+
+// ---------- The photo strip arrows ----------
+const strip = document.getElementById('strip');
+document.querySelectorAll('.arrows button').forEach(b => b.addEventListener('click', () =>
+  strip.scrollBy({ left: b.dataset.dir * innerWidth * .7, behavior: still ? 'auto' : 'smooth' })));
 
 // ---------- Job videos: silent, play while on screen, tap to pause ----------
 document.querySelectorAll('.clip').forEach(box => {

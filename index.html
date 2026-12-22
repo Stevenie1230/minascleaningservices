@@ -34,7 +34,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="bar" id="top">
+<header class="bar over" id="top">
   <div class="wrap bar-in">
     <a class="logo" href="#top"><img src="logo.svg" alt="Mina's Cleaning Services" width="102" height="84"></a>
     <nav aria-label="Main" id="menu">
@@ -53,46 +53,50 @@
 
 <main id="main">
   <section class="hero">
-    <div class="hero-text">
-      <h1>Mina's Cleaning Services</h1>
-      <p>Professional cleaning and restoration for TV and film productions, businesses and homes across Southern California.</p>
-      <div class="actions"><a class="btn btn-navy" href="#contact">Get a quote</a><a class="btn" href="tel:+18779406462">Call us</a></div>
+    <div class="hero-film" id="film">
+      <picture><source media="(max-aspect-ratio: 4/5)" srcset="images/hero-tall.jpg"><img src="images/hero-wide.jpg" alt="Mina's crew member pressure washing a block wall in a cloud of steam" width="1600" height="900" fetchpriority="high"></picture>
     </div>
-    <div class="ba" data-intro>
-        <img src="images/after-door.jpg" alt="The same metal building after cleaning, with a white door" width="747" height="890" fetchpriority="high">
-        <img class="ba-before" src="images/before-door.jpg" alt="Metal building stained with paint and dirt before cleaning" width="747" height="890" fetchpriority="high">
-        <input type="range" min="0" max="100" value="50" aria-label="Slide to compare before and after">
-        <span class="ba-line"><i><svg viewBox="0 0 30 18" width="30" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2 2 9l7 7M21 2l7 7-7 7"/></svg></i></span>
-        <span class="tag tag-b">Before</span><span class="tag tag-a">After</span>
+    <div class="wrap hero-text">
+      <h1>Mina’s Cleaning Services</h1>
+      <div>
+        <p>Professional cleaning and restoration for TV and film productions, businesses and homes across Southern California.</p>
+        <div class="actions"><a class="btn btn-white" href="#contact">Get a quote</a><a class="btn btn-glass" href="tel:+18779406462">Call us</a></div>
       </div>
+    </div>
+    <button type="button" class="film-btn" id="film-btn" hidden aria-label="Pause background video"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
   </section>
 
   <section class="about wrap" id="about">
-    <h2 class="rise">About us</h2>
-    <div class="about-text rise">
-      <p class="lead">We are a professional cleaning and restoration company built on trust, hard work and pride in what we do.</p>
-      <p>We started with a simple goal: to provide reliable, high-quality cleaning that clients can depend on every time. Through dedication, consistency and attention to detail, we've built lasting relationships with clients across multiple industries.</p>
-      <p>On set, we understand the fast pace of production and work closely with crews so locations stay clean, safe and ready for work. We bring the same care to commercial properties, homes and event venues.</p>
-    </div>
+    <h2 class="vh">About us</h2>
+    <p class="say rise">We are a professional cleaning and restoration company built on trust, hard work and pride in what we do.</p>
+    <div class="about-text rise"><p>We started with a simple goal: to provide reliable, high-quality cleaning that clients can depend on every time. Through dedication, consistency and attention to detail, we've built lasting relationships with clients across multiple industries.</p><p>On set, we understand the fast pace of production and work closely with crews so locations stay clean, safe and ready for work. We bring the same care to commercial properties, homes and event venues.</p></div>
   </section>
 
-  <section class="work wrap" id="work">
-    <h2 class="rise">Our work</h2>
-    <ul>
-      <li class="rise wide"><figure><div class="ph"><img src="images/job-aircraft.jpg" alt="Airplane film prop on a studio lot, a crew member at its door" width="1600" height="855" loading="lazy"></div><figcaption><h3>Film set airplane</h3><p>A movie prop on a studio lot, swept and cleaned inside.</p></figcaption></figure></li>
-      <li class="rise"><figure><div class="ph"><img src="images/job-glass.jpg" alt="Mina's crew member cleaning the windows of a glass building downtown" width="1024" height="1028" loading="lazy"></div><figcaption><h3>Location prep</h3><p>Trash sweep, power wash and window cleaning, done and ready for production.</p></figcaption></figure></li>
-      <li class="rise"><figure><div class="ph"><img src="images/job-cockpit.jpg" alt="Cockpit of the airplane film prop, with two seats and an instrument panel" width="1100" height="859" loading="lazy"></div><figcaption><h3>Film set cockpit</h3><p>Inside the same prop airplane.</p></figcaption></figure></li>
-      <li class="rise"><figure><div class="ph"><img src="images/job-garage.jpg" alt="Mina's truck and hoses in a large parking garage" width="819" height="1215" loading="lazy"></div><figcaption><h3>LA Convention Center</h3><p>Tire marks removed from the concrete.</p></figcaption></figure></li>
-      <li class="rise"><figure><div class="ph"><img src="images/job-street.jpg" alt="Clear street under an overpass" width="819" height="1175" loading="lazy"></div><figcaption><h3>Before the crew arrives</h3><p>Cleaned up and made safe ahead of the shoot.</p></figcaption></figure></li>
-      <li class="rise wide"><figure><div class="ph"><img src="images/job-house.jpg" alt="Modern grey house with four garage doors and a wide clean driveway" width="1600" height="948" loading="lazy"></div><figcaption><h3>Private home</h3><p>Driveway and pavers.</p></figcaption></figure></li>
-      <li class="rise"><figure><div class="ph"><img src="images/job-walkway.jpg" alt="Concrete front walk leading to a two-story house with arches" width="1000" height="1173" loading="lazy"></div><figcaption><h3>Front walk</h3><p>Clear and clean from the gate to the door.</p></figcaption></figure></li>
-      <li class="rise"><figure><div class="ph"><img src="images/job-restaurant.jpg" alt="Restaurant dining room with glass walls and a glass roof" width="1000" height="1333" loading="lazy"></div><figcaption><h3>Restaurant</h3><p>Glass walls and glass roof.</p></figcaption></figure></li>
-      <li class="rise wide"><figure><div class="ph"><img src="images/job-tent.jpg" alt="Large white event tent with trash cans set around it" width="1600" height="645" loading="lazy"></div><figcaption><h3>Outdoor event</h3><p>A clean site with trash cans ready for guests.</p></figcaption></figure></li>
+  <section class="work" id="work">
+    <figure class="lead-shot rise"><div class="ph"><img src="images/job-aircraft.jpg" alt="Airplane film prop on a studio lot, a crew member at its door" width="1600" height="855" loading="lazy"></div><figcaption><h3>Film set airplane</h3><p>A movie prop on a studio lot, swept and cleaned inside.</p></figcaption></figure>
+    <div class="wrap row"><h2>Our work</h2><div class="arrows"><button type="button" data-dir="-1" aria-label="Previous photos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><button type="button" data-dir="1" aria-label="More photos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button></div></div>
+    <ul class="strip" id="strip" tabindex="0" aria-label="Job photos">
+      <li class=""><figure><div class="ph"><img src="images/job-glass.jpg" alt="Mina's crew member cleaning the windows of a glass building downtown" width="1024" height="1028" loading="lazy"></div><figcaption><h3>Location prep</h3><p>Trash sweep, power wash and window cleaning, done and ready for production.</p></figcaption></figure></li>
+      <li class="wide"><figure><div class="ph"><img src="images/job-house.jpg" alt="Modern grey house with four garage doors and a wide clean driveway" width="1600" height="948" loading="lazy"></div><figcaption><h3>Private home</h3><p>Driveway and pavers.</p></figcaption></figure></li>
+      <li class=""><figure><div class="ph"><img src="images/job-garage.jpg" alt="Mina's truck and hoses in a large parking garage" width="819" height="1215" loading="lazy"></div><figcaption><h3>LA Convention Center</h3><p>Tire marks removed from the concrete.</p></figcaption></figure></li>
+      <li class=""><figure><div class="ph"><img src="images/job-cockpit.jpg" alt="Cockpit of the airplane film prop, with two seats and an instrument panel" width="1100" height="859" loading="lazy"></div><figcaption><h3>Film set cockpit</h3><p>Inside the same prop airplane.</p></figcaption></figure></li>
+      <li class=""><figure><div class="ph"><img src="images/job-street.jpg" alt="Clear street under an overpass" width="819" height="1175" loading="lazy"></div><figcaption><h3>Before the crew arrives</h3><p>Cleaned up and made safe ahead of the shoot.</p></figcaption></figure></li>
+      <li class="wide"><figure><div class="ph"><img src="images/job-tent.jpg" alt="Large white event tent with trash cans set around it" width="1600" height="645" loading="lazy"></div><figcaption><h3>Outdoor event</h3><p>A clean site with trash cans ready for guests.</p></figcaption></figure></li>
+      <li class=""><figure><div class="ph"><img src="images/job-restaurant.jpg" alt="Restaurant dining room with glass walls and a glass roof" width="1000" height="1333" loading="lazy"></div><figcaption><h3>Restaurant</h3><p>Glass walls and glass roof.</p></figcaption></figure></li>
+      <li class=""><figure><div class="ph"><img src="images/job-walkway.jpg" alt="Concrete front walk leading to a two-story house with arches" width="1000" height="1173" loading="lazy"></div><figcaption><h3>Front walk</h3><p>Clear and clean from the gate to the door.</p></figcaption></figure></li>
     </ul>
   </section>
 
   <section class="compare" id="before-after">
-    <div class="wrap compare-in">
+    <div class="wrap compare-head rise"><h2>Before and after</h2><p>Drag the sliders. This metal building was left with paint and dirt after a film shoot. We washed the walls, the doors and the ground in front.</p></div>
+    <div class="pair">
+    <div class="ba">
+        <img src="images/after-door.jpg" alt="The same metal building after cleaning, with a white door" width="747" height="890" loading="lazy">
+        <img class="ba-before" src="images/before-door.jpg" alt="Metal building stained with paint and dirt before cleaning" width="747" height="890" loading="lazy">
+        <input type="range" min="0" max="100" value="50" aria-label="Slide to compare before and after">
+        <span class="ba-line"><i><svg viewBox="0 0 30 18" width="30" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2 2 9l7 7M21 2l7 7-7 7"/></svg></i></span>
+        <span class="tag tag-b">Before</span><span class="tag tag-a">After</span>
+      </div>
       <div class="ba">
         <img src="images/after-wall.jpg" alt="The same wall after cleaning" width="770" height="870" loading="lazy">
         <img class="ba-before" src="images/before-wall.jpg" alt="Metal wall covered in paint and dirt before cleaning" width="770" height="870" loading="lazy">
@@ -100,17 +104,11 @@
         <span class="ba-line"><i><svg viewBox="0 0 30 18" width="30" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2 2 9l7 7M21 2l7 7-7 7"/></svg></i></span>
         <span class="tag tag-b">Before</span><span class="tag tag-a">After</span>
       </div>
-      <div class="rise">
-        <h2>Before and after</h2>
-        <p class="lead">Drag the slider to see the same wall before and after we washed it.</p>
-        <p>This metal building was left with paint and dirt after a film shoot. We washed the walls, the doors and the ground in front.</p>
-        <div class="actions"><a class="btn btn-navy" href="#contact" data-service="Pressure &amp; power washing">Get a quote for this</a></div>
-      </div>
     </div>
   </section>
 
-  <section class="videos wrap" id="videos">
-    <div class="row rise"><h2>Videos</h2><a href="https://www.instagram.com/minas_cleaning/">See more on Instagram</a></div>
+  <section class="videos" id="videos">
+    <div class="wrap row rise"><h2>Videos</h2><a href="https://www.instagram.com/minas_cleaning/">See more on Instagram</a></div>
     <ul>
       <li class="rise"><div class="ph clip"><video src="videos/aircraft.mp4" poster="images/video-aircraft.jpg" muted loop playsinline preload="none" aria-label="Video: crew member in a white suit sweeping debris inside a prop airplane"></video><button type="button" class="play" aria-label="Play film prop clean-out video"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div><h3>Film prop clean-out</h3><p>Crew in protective suits clearing out a prop airplane</p></li>
       <li class="rise"><div class="ph clip"><video src="videos/pressure-wash.mp4" poster="images/video-pressure-wash.jpg" muted loop playsinline preload="none" aria-label="Video: crew member pressure washing a block wall and concrete"></video><button type="button" class="play" aria-label="Play pressure washing video"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div><h3>Pressure washing</h3><p>Block wall and concrete yard</p></li>
@@ -119,6 +117,15 @@
   </section>
 
   <section class="services" id="services">
+    <div class="services-photo" aria-hidden="true">
+        <img src="images/job-glass.jpg" alt="" loading="lazy" class="on">
+        <img src="images/job-street.jpg" alt="" loading="lazy">
+        <img src="images/video-pressure-wash.jpg" alt="" loading="lazy">
+        <img src="images/job-windows.jpg" alt="" loading="lazy">
+        <img src="images/carpet.jpg" alt="" loading="lazy">
+        <img src="images/restroom.jpg" alt="" loading="lazy">
+        <img src="images/kitchen.jpg" alt="" loading="lazy">
+      </div>
     <div class="wrap services-in">
       <div class="services-list">
         <h2 class="rise">Services</h2>
@@ -131,15 +138,6 @@
           <li><a href="#contact" data-service="Restroom attendant" data-photo="5"><img src="images/restroom.jpg" alt="" loading="lazy"><span><b>Restroom attendant</b><small>Facilities kept clean, stocked and presentable throughout your event.</small></span></a></li>
           <li><a href="#contact" data-service="Commercial &amp; residential cleaning" data-photo="6"><img src="images/kitchen.jpg" alt="" loading="lazy"><span><b>Commercial &amp; residential cleaning</b><small>Reliable service tailored to your property's needs.</small></span></a></li>
         </ul>
-      </div>
-      <div class="services-photo" aria-hidden="true">
-        <img src="images/job-glass.jpg" alt="" loading="lazy" class="on">
-        <img src="images/job-street.jpg" alt="" loading="lazy">
-        <img src="images/video-pressure-wash.jpg" alt="" loading="lazy">
-        <img src="images/job-windows.jpg" alt="" loading="lazy">
-        <img src="images/carpet.jpg" alt="" loading="lazy">
-        <img src="images/restroom.jpg" alt="" loading="lazy">
-        <img src="images/kitchen.jpg" alt="" loading="lazy">
       </div>
     </div>
   </section>
