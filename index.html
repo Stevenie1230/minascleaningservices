@@ -29,7 +29,7 @@
   "areaServed": { "@type": "GeoCircle", "geoMidpoint": { "@type": "GeoCoordinates", "latitude": 34.0522, "longitude": -118.2437 }, "geoRadius": "193121" }
 }
 </script>
-<script>document.documentElement.className="js"</script>
+<script>document.documentElement.className="js"+(location.hash||matchMedia("(prefers-reduced-motion:reduce)").matches?"":" intro")</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,25 +53,20 @@
 
 <main id="main">
   <section class="hero">
-    <div class="shirt" data-depth="images/uniform-depth.png"><img src="images/uniform.webp" alt="Back of the navy Mina's Cleaning Services uniform shirt with the round logo" width="1500" height="1642" fetchpriority="high" draggable="false"></div>
+    <div class="shirt" data-model="images/shirt.bin" data-back="images/shirt-back.webp" data-chest="images/shirt-chest.webp" data-seams="images/shirt-seams.png" data-folds="images/shirt-folds.webp"><img src="images/uniform.webp" alt="Back of the navy Mina's Cleaning Services uniform shirt with the round logo" width="1400" height="1540" draggable="false"></div>
     <div class="hero-text">
       <h1><span>Mina’s </span><span>Cleaning </span><span>Services</span></h1>
-      <p>Professional cleaning and restoration for TV and film productions, businesses and homes across Southern California.</p>
+      <p>We are a professional cleaning and restoration company built on trust, hard work and pride in what we do. We work with TV and film productions, businesses and homes across Southern California.</p>
       <div class="actions"><a class="btn btn-navy" href="#contact">Get a quote</a><a class="btn" href="tel:+18779406462">Call us</a></div>
     </div>
-    <div class="notes">
-      <svg aria-hidden="true"><path/><path/><path/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/></svg>
-      <a href="#contact" data-client="production" data-spot=".76,.17,.85"><b>Production</b><small>TV, film and events</small></a>
-      <a href="#contact" data-client="residential" data-spot=".69,.37,1"><b>Residential</b><small>Houses and apartments</small></a>
-      <a href="#contact" data-client="commercial" data-spot=".72,.62,.95"><b>Private &amp; commercial</b><small>Offices, venues, property</small></a>
-    </div>
+    <button class="btn skip-intro" type="button">Skip intro</button>
   </section>
 
   <section class="about wrap" id="about">
     <h2 class="rise">About us</h2>
     <div class="about-text rise">
-      <p class="lead">We are a professional cleaning and restoration company built on trust, hard work and pride in what we do.</p>
-      <p>We started with a simple goal: to provide reliable, high-quality cleaning that clients can depend on every time. Through dedication, consistency and attention to detail, we've built lasting relationships with clients across multiple industries.</p>
+      <p class="lead">We started with a simple goal: to provide reliable, high-quality cleaning that clients can depend on every time.</p>
+      <p>Through dedication, consistency and attention to detail, we've built lasting relationships with clients across multiple industries.</p>
       <p>On set, we understand the fast pace of production and work closely with crews so locations stay clean, safe and ready for work. We bring the same care to commercial properties, homes and event venues.</p>
     </div>
   </section>

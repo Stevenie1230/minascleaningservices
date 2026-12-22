@@ -4,10 +4,11 @@ The website for Mina's Cleaning Services. Plain HTML, CSS and JavaScript with no
 
 - `index.html`: all the text, the services and the contact details
 - `styles.css`: colors, type and layout
-- `main.js`: the menu, the before and after sliders, the 3D uniform, the scroll movement and the quote form
+- `main.js`: the menu, the before and after sliders, the intro and 3D uniform, the scroll movement and the quote form
 - `logo.svg`, `favicon.svg`: the logo, traced from a 500 px PNG. Replace them if the original vector file turns up.
 - `images/`: photos. `job-aircraft`, `job-cockpit`, `job-house`, `job-walkway`, `job-restaurant` and `job-tent` come from original files. The other `job-*`, `before-*` and `after-*` photos were captured from the business's Instagram; replace them with the originals under the same names when you have them. `carpet`, `kitchen` and `restroom` are CC0 stock photos, which need no credit. Check the license before adding any other stock photo.
-- `images/uniform.webp`: the back of the uniform shirt at the top of the page, cut out of a photo of the real shirt and reshaped to look worn. `uniform-depth.png` says how far each part sticks out, so `main.js` can turn it in 3D. Replace the two together.
+- The 3D uniform: `images/shirt.bin` is the shape, made for this site (a sewn and draped T-shirt pattern, sized from photos of the real shirt). `shirt-back.webp` and `shirt-chest.webp` are the prints, `shirt-seams.png` the stitching and `shirt-folds.webp` the creases from the real shirt. `uniform.webp` is a still picture of it, for browsers without 3D and visitors who ask for reduced motion.
+- The intro (logo, zoom out, shirt moves aside) is in the last part of `main.js`. It plays when the page is opened at the top. To turn it off, remove `" intro"` from the short script at the top of `index.html`.
 - `videos/`: short silent clips cut from the original job videos. They play while on screen.
 - The service area map is an SVG in `index.html` (California county shapes, Natural Earth highways) with one circle, 120 miles around downtown Los Angeles. `places.js` lets visitors check a city or ZIP. To change the radius, change `data-miles`, the circle and the text together.
 - Partners: that section in `index.html` is hidden until there are real names. Add the logos and remove `hidden`.

@@ -254,122 +254,179 @@ document.querySelectorAll('.work ul, .services ul, .quote').forEach(area => area
   });
 }));
 
-// ---------- The uniform turns in 3D: it follows the pointer, and you can drag it ----------
+// ---------- The uniform in 3D, and the intro: logo on black, zoom out to the shirt, shirt moves aside ----------
+const page = document.documentElement;
 const hero = document.querySelector('.hero');
-const shirt = hero.querySelector('.shirt');
-const notes = hero.querySelector('.notes');
-const lines = [...notes.querySelectorAll('path')], dots = [...notes.querySelectorAll('circle')], tags = [...notes.querySelectorAll('a')];
-const TALL = 1642 / 1500, PUFF = .17, EYE = 3.4;
-const SPOTS = tags.map(a => a.dataset.spot.split(',').map(Number)); // place on the shirt: across, down, height
-let turn = 0, tip = 0;
-
-// Where a spot on the shirt lands, in shirt widths from its center.
-function place([u, v, d]) {
-  const x = u - .5, y = (v - .5) * TALL, z = (d - .6) * PUFF;
-  const x1 = x * Math.cos(turn) + z * Math.sin(turn), z1 = z * Math.cos(turn) - x * Math.sin(turn);
-  const y1 = y * Math.cos(tip) + z1 * Math.sin(tip), z2 = z1 * Math.cos(tip) - y * Math.sin(tip);
-  const s = EYE / (EYE - z2);
-  return [x1 * s, y1 * s];
-}
-function drawNotes() {
-  if (!notes.offsetParent) return;
-  const h = hero.getBoundingClientRect(), b = shirt.getBoundingClientRect();
-  tags.forEach((a, i) => {
-    const [x, y] = place(SPOTS[i]);
-    const px = b.left - h.left + (x + .5) * b.width, py = b.top - h.top + (y / TALL + .5) * b.height;
-    const t = a.getBoundingClientRect(), ty = t.bottom - h.top, tx = t.left - h.left;
-    lines[i].setAttribute('d', `M${px} ${py}L${tx - 14} ${ty}H${t.right - h.left}`);
-    dots[i].setAttribute('cx', px);
-    dots[i].setAttribute('cy', py);
-  });
-}
-drawNotes();
-addEventListener('resize', drawNotes);
-document.fonts?.ready.then(drawNotes);
-tags.forEach(a => a.addEventListener('click', () => setForm(a.dataset.client)));
+const spot = hero.querySelector('.shirt'); // where the shirt ends up; styles.css decides
+const endIntro = () => page.classList.remove('intro');
 
 (async () => {
-  if (still) return;
+  let intro = page.classList.contains('intro');
+  const giveUp = setTimeout(() => { if (!ready) { intro = false; endIntro(); } }, 5000); // slow connection: show the page
+  let ready = false;
   const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
-  if (!gl) return; // the photo stays
-  const img = shirt.querySelector('img'), depth = new Image();
-  depth.src = shirt.dataset.depth;
-  try { await Promise.all([img.decode(), depth.decode()]); } catch { return; }
+  const gl = !still && canvas.getContext('webgl2', { alpha: true, antialias: true });
+  if (!gl) return endIntro(); // the picture of the shirt stays
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  let model, pictures;
+  try {
+    [model, ...pictures] = await Promise.all([fetch(spot.dataset.model).then(r => r.ok ? r.arrayBuffer() : Promise.reject()), ...['back', 'chest', 'seams', 'folds'].map(k => load(spot.dataset[k]))]);
+  } catch { return endIntro(); }
+
   const program = gl.createProgram();
-  [[gl.VERTEX_SHADER, `attribute vec2 uv;uniform sampler2D dm;uniform mediump vec2 rot;varying vec2 t;varying float side;
-    void main(){t=uv;float d=texture2D(dm,uv).r;vec3 p=vec3(uv.x-.5,(uv.y-.5)*${TALL},(d-.6)*${PUFF});
-    float c=cos(rot.x),s=sin(rot.x);p=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);c=cos(rot.y);s=sin(rot.y);p=vec3(p.x,p.y*c+p.z*s,p.z*c-p.y*s);
-    side=uv.x-.5;float w=(${EYE.toFixed(1)}-p.z)/${EYE.toFixed(1)};gl_Position=vec4(p.x/.65,-p.y/${(.65 * TALL).toFixed(5)},-p.z*w,w);}`],
-  [gl.FRAGMENT_SHADER, `precision mediump float;uniform sampler2D tex;uniform vec2 rot;varying vec2 t;varying float side;
-    void main(){vec4 c=texture2D(tex,t);if(c.a<.04)discard;float l=1.+rot.x*side*2.4+rot.y*(.5-t.y)*1.2;gl_FragColor=vec4(min(c.rgb*l,vec3(c.a)),c.a);}`]].forEach(([type, src]) => {
+  [[gl.VERTEX_SHADER, `#version 300 es
+    in vec3 p; in vec3 n; in vec2 u; in float ao, side;
+    uniform vec2 turn, size, at, focus; uniform float scale, drape;
+    out vec3 N, V; out vec2 U; out float A, S;
+    vec3 spin(vec3 v) { float c = cos(turn.x), s = sin(turn.x); v = vec3(v.x*c + v.z*s, v.y, v.z*c - v.x*s); c = cos(turn.y); s = sin(turn.y); return vec3(v.x, v.y*c - v.z*s, v.z*c + v.y*s); }
+    void main() {
+      vec3 sheet = vec3(u.x * .8, u.y * .8 + .381, side < .5 ? .1 : -.1); // laid flat, facing us: how the logo starts
+      vec3 q = spin(mix(sheet, p * .5, drape)); float w = 1. - q.z / 2.6;
+      N = spin(mix(vec3(0., 0., side < .5 ? 1. : -1.), n, drape)); V = vec3(0., 0., 2.6) - q; U = u * .8; A = ao; S = side;
+      gl_Position = vec4(((q.xy - focus * w) * scale + at * w) * 2. / size, -q.z * .5 * w, w);
+    }`],
+  [gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float;
+    in vec3 N, V; in vec2 U; in float A, S; uniform sampler2D back, chest, seams, folds; uniform float cloth, print; out vec4 o;
+    void main() {
+      vec3 n = normalize(N), v = normalize(V); bool inside = !gl_FrontFacing; if (inside) n = -n;
+      vec2 b = vec2((U.x + .162) / .324, (-.1 - U.y) / 0.2731), c = vec2((-U.x - 0.0157) / 0.1226, (-0.1248 - U.y) / 0.0113);
+      vec4 ink = S < .5 ? texture(back, b) : texture(chest, c); vec2 k = S < .5 ? b : c;
+      if (inside || any(lessThan(k, vec2(0.))) || any(greaterThan(k, vec2(1.)))) ink = vec4(0.);
+      vec2 m = vec2(clamp(abs(U.x) / .45, .001, .999) * .5 + (S < .5 ? 0. : .5), (.02 - U.y) / .78);
+      vec3 seam = inside ? vec3(0.) : texture(seams, m).rgb;
+      // knit: fine rows that fade out when they get smaller than a pixel
+      vec2 g = U * vec2(5200., 3900.); float near = 1. - smoothstep(.5, 2.2, max(fwidth(g.x), fwidth(g.y)));
+      float knit = sin(g.x + .9 * sin(g.y)) * sin(g.y) * near; float rib = sin(U.x * 1500.) * (1. - smoothstep(.5, 2.4, fwidth(U.x * 1500.)));
+      vec3 base = vec3(.0135, .0185, .048) * (1. + .22 * knit + .16 * rib * seam.g) * (1. - .55 * seam.r);
+      base = mix(base, pow(ink.rgb, vec3(2.2)) * (.5 + .03 * knit), ink.a);
+      vec3 key = normalize(vec3(-.55, .62, .62)), fill = normalize(vec3(.85, .05, .5)), rim = normalize(vec3(.75, .45, -.55));
+      float d = max(0., (dot(n, key) + .18) / 1.18), f = max(0., dot(n, fill)), r = max(0., (dot(n, rim) + .25) / 1.25), e = 1. - max(0., dot(n, v));
+      float occ = A * A;
+      vec3 light = vec3(1.02, 1., .97) * 2.5 * d * mix(occ, 1., .25) + vec3(.55, .7, 1.) * .55 * f * occ + mix(vec3(.10, .12, .2), vec3(.34, .4, .56), n.y * .5 + .5) * occ;
+      // the real shirt's creases, taken from the photos
+      float fold = inside ? 1. : clamp(1. + (texture(folds, vec2((U.x / .9 + .5) * .5 + (S < .5 ? 0. : .5), (.02 - U.y) / .78)).r - .502) * 2.6, .3, 2.);
+      light *= mix(fold, 1., .45 * ink.a);
+      vec3 col = base * light;
+      col += (vec3(.16, .24, .5) * pow(e, 2.5) * (.25 + r) * .55 + vec3(.05, .065, .12) * pow(max(0., dot(n, normalize(key + v))), 14.) * .5) * occ * (1. - .7 * ink.a);
+      if (inside) col *= .32;
+      col = pow(col / (1. + col * .22), vec3(1. / 2.2));
+      vec3 flat_ = ink.rgb * ink.a;
+      col = mix(flat_, col, cloth);
+      o = vec4(col, 1.) * mix(ink.a * print, 1., clamp(cloth * 4., 0., 1.));
+    }`]].forEach(([type, src]) => {
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
     gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
     gl.attachShader(program, s);
   });
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return endIntro();
   gl.useProgram(program);
-  const N = 110, points = [], order = [];
-  for (let y = 0; y <= N; y++) for (let x = 0; x <= N; x++) points.push(x / N, y / N);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * (N + 1) + x; order.push(i, i + 1, i + N + 1, i + 1, i + N + 2, i + N + 1); }
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.STATIC_DRAW);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(order), gl.STATIC_DRAW);
-  const at = gl.getAttribLocation(program, 'uv');
-  gl.enableVertexAttribArray(at);
-  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  try {
-    [[img, 'tex', 1], [depth, 'dm', 0]].forEach(([source, name, pre], i) => {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, pre);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-      gl.uniform1i(gl.getUniformLocation(program, name), i);
-    });
-  } catch { return; }
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  gl.enable(gl.DEPTH_TEST);
-  gl.depthFunc(gl.LEQUAL);
-  const rot = gl.getUniformLocation(program, 'rot');
-  shirt.append(canvas);
 
-  let aim = 0, aimTip = 0, grab = null, seen = true, running = false, rest = 0;
-  const limit = (v, m) => Math.max(-m, Math.min(m, v));
-  hero.addEventListener('pointermove', e => {
-    if (grab) { aim = limit(grab.from + (e.clientX - grab.x) / shirt.offsetWidth * 1.7, .5); rest = performance.now(); return; }
-    if (e.pointerType !== 'mouse') return;
-    const b = hero.getBoundingClientRect();
-    aim = ((e.clientX - b.left) / b.width - .57) * .62;
-    aimTip = ((e.clientY - b.top) / b.height - .5) * -.16;
-    rest = performance.now();
+  const [points, corners] = new Uint32Array(model, 0, 2);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(model, 8, points * 16), gl.STATIC_DRAW);
+  [['p', 3, gl.SHORT, 0], ['u', 2, gl.SHORT, 6], ['n', 3, gl.BYTE, 10], ['ao', 1, gl.UNSIGNED_BYTE, 13], ['side', 1, gl.UNSIGNED_BYTE, 14]].forEach(([name, count, type, from]) => {
+    const i = gl.getAttribLocation(program, name);
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, count, type, true, 16, from);
   });
-  hero.addEventListener('pointerdown', e => { if (!e.target.closest('a')) grab = { x: e.clientX, from: turn }; });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(model, 8 + points * 16, corners), gl.STATIC_DRAW);
+  const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
+  pictures.forEach((img, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    gl.uniform1i(gl.getUniformLocation(program, ['back', 'chest', 'seams', 'folds'][i]), i);
+  });
+  gl.enable(gl.DEPTH_TEST);
+  const at = Object.fromEntries(['turn', 'size', 'at', 'focus', 'scale', 'cloth', 'print', 'drape'].map(k => [k, gl.getUniformLocation(program, k)]));
+  const stage = document.createElement('div');
+  stage.className = 'stage';
+  stage.setAttribute('aria-hidden', 'true');
+  stage.append(canvas);
+  spot.after(stage);
+
+  // ----- Turning: follows the pointer a little, spins all the way round when dragged -----
+  let turn = 0, tip = 0, aim = 0, aimTip = 0, grab = null, touched = 0, seen = true, running = false;
+  hero.addEventListener('pointermove', e => {
+    if (grab) { aim = grab.from + (e.clientX - grab.x) / spot.offsetWidth * 3; touched = performance.now(); return; }
+    if (e.pointerType !== 'mouse' || performance.now() - touched < 2500 && Math.abs(aim) > .7) return;
+    const b = hero.getBoundingClientRect();
+    aim = ((e.clientX - b.left) / b.width - .6) * .8;
+    aimTip = ((e.clientY - b.top) / b.height - .5) * .16;
+    touched = performance.now();
+  });
+  hero.addEventListener('pointerdown', e => { if (!intro && !e.target.closest('a,button')) grab = { x: e.clientX, from: turn }; });
   ['pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, () => { grab = null; }));
-  hero.addEventListener('pointerleave', () => { rest = 0; });
+
+  // ----- Intro -----
+  let began = 0;
+  const skip = () => { if (intro) { intro = false; endIntro(); } };
+  if (intro) {
+    hero.querySelector('.skip-intro').addEventListener('click', skip);
+    ['wheel', 'touchmove', 'keydown'].forEach(ev => addEventListener(ev, skip, { passive: true, once: true }));
+  }
+  const ease = (t, a, b) => { const k = Math.min(Math.max((t - a) / (b - a), 0), 1); return k * k * k * (k * (k * 6 - 15) + 10); };
+  const mix = (a, b, k) => a + (b - a) * k;
+  const LOGO = [0, .147]; // middle of the back logo on the shirt, in metres
 
   const frame = now => {
     if (!seen || document.hidden) { running = false; return; }
-    const idle = !grab && now - rest > 2500; // left alone, it sways slowly
-    const x = idle ? Math.sin(now / 2600) * .2 : aim, y = idle ? Math.sin(now / 3900) * .03 : aimTip;
-    turn += (x - turn) * (idle ? .025 : .09);
-    tip += (y - tip) * (idle ? .025 : .09);
-    const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)), h = Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 2));
+    const dpr = Math.min(devicePixelRatio, 2), W = canvas.clientWidth, H = canvas.clientHeight;
+    const w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    const s = stage.getBoundingClientRect(), b = spot.getBoundingClientRect();
+    const home = [b.left + b.width / 2 - s.left - W / 2, H / 2 - (b.top + b.height / 2 - s.top)], full = b.height / .80;
+    let scale = full, x = home[0], y = home[1], focus = [0, 0], cloth = 1, print = 1, drape = 1, extra = 0;
+    if (intro) {
+      began ||= now;
+      const t = (now - began) / 1000;
+      const out = ease(t, 1.35, 3.1), move = ease(t, 2.9, 4.2);
+      const close = Math.min(W * .62, H * .78) / .30;
+      scale = Math.exp(mix(Math.log(close * mix(.93, 1, ease(t, 0, 1.3))), Math.log(full), out));
+      focus = [0, mix(LOGO[1], 0, out)];
+      x = home[0] * move;
+      y = mix(0, home[1], move);
+      cloth = ease(t, 1.45, 2.7);
+      print = ease(t, .1, .9);
+      drape = ease(t, 1.1, 2.5);
+      extra = Math.sin(ease(t, 1.5, 4.3) * Math.PI * 2) * -.32;
+      if (t > 3.35) endIntro();
+      if (t > 4.3) { intro = false; touched = 0; }
+    }
+    const idle = !grab && now - touched > 2500;
+    if (idle && Math.abs(aim) > .7) aim = 0;
+    if (idle && !intro) { turn %= Math.PI * 2; if (turn > Math.PI) turn -= Math.PI * 2; if (turn < -Math.PI) turn += Math.PI * 2; }
+    const tx = intro ? extra : idle ? Math.sin(now / 2400) * .3 : aim, ty = idle || intro ? 0 : aimTip;
+    turn = intro ? tx : turn + (tx - turn) * (idle ? .022 : .1);
+    tip += (ty - tip) * .06;
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform2f(rot, turn, tip);
-    gl.drawElements(gl.TRIANGLES, order.length, gl.UNSIGNED_SHORT, 0);
-    shirt.classList.add('live');
-    drawNotes();
+    gl.uniform2f(at.turn, turn, tip);
+    gl.uniform2f(at.size, W, H);
+    gl.uniform2f(at.at, x, y);
+    gl.uniform2f(at.focus, ...focus);
+    gl.uniform1f(at.scale, scale);
+    gl.uniform1f(at.cloth, cloth);
+    gl.uniform1f(at.print, print);
+    gl.uniform1f(at.drape, drape);
+    gl.drawElements(gl.TRIANGLES, corners, gl.UNSIGNED_SHORT, 0);
+    hero.classList.add('live');
     requestAnimationFrame(frame);
   };
   const go = () => { if (!running && seen && !document.hidden) { running = true; requestAnimationFrame(frame); } };
-  canvas.addEventListener('webglcontextlost', () => { seen = false; shirt.classList.remove('live'); });
-  new IntersectionObserver(s => { seen = s.at(-1).isIntersecting; go(); }).observe(hero);
+  canvas.addEventListener('webglcontextlost', () => { seen = false; stage.remove(); hero.classList.remove('live'); endIntro(); });
+  ready = true;
+  clearTimeout(giveUp);
+  new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; go(); }).observe(hero);
   document.addEventListener('visibilitychange', go);
+  go();
 })();
