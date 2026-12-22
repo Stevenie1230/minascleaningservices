@@ -61,6 +61,14 @@ document.querySelectorAll('[data-photo]').forEach(a => ['mouseenter', 'focus'].f
   photos.forEach((p, i) => p.classList.toggle('on', i === +a.dataset.photo));
 })));
 
+// ---------- Service area map: point at or tap a city to find it ----------
+const cities = document.querySelectorAll('[data-go]');
+function pickCity(name) {
+  cities.forEach(b => b.setAttribute('aria-pressed', b.dataset.go === name));
+  document.querySelectorAll('.pt').forEach(p => p.classList.toggle('on', p.dataset.city === name));
+}
+cities.forEach(b => ['mouseenter', 'focus', 'click'].forEach(ev => b.addEventListener(ev, () => pickCity(b.dataset.go))));
+
 // The quote form adapts to who is asking: data-client / data-key = production | residential | commercial.
 const form = document.getElementById('quote-form');
 

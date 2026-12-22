@@ -6,7 +6,8 @@ The website for Mina's Cleaning Services. Plain HTML, CSS and JavaScript with no
 - `styles.css`: colors, type and layout
 - `main.js`: the menu, the before and after sliders, the scroll movement and the quote form
 - `logo.svg`, `favicon.svg`: the logo, traced from a 500 px PNG. Replace them if the original vector file turns up.
-- `images/`: photos. `job-*`, `before-*`, `after-*` and `video-*` are Mina's own jobs, captured from the business's Instagram. Replace them with the original files under the same names when you have them. `carpet`, `kitchen` and `restroom` are licensed stock, credited in the page footer.
+- `images/`: photos. `job-*`, `before-*`, `after-*` and `video-*` are Mina's own jobs, captured from the business's Instagram. Replace them with the original files under the same names when you have them. `carpet`, `kitchen` and `restroom` are CC0 stock photos, which need no credit. Check the license before adding any other stock photo.
+- The service area map is an SVG in `index.html`, drawn from US county boundaries.
 - Partners: that section in `index.html` is hidden until there are real names. Add the logos and remove `hidden`.
 - `og.png`: the picture shown when someone shares the link
 - `CNAME`: ties the site to its domain. Don't delete it.
@@ -16,3 +17,5 @@ The phone number and email appear in several places in `index.html`, and once in
 The quote form writes an email in the visitor's own email app. Nothing is stored or sent by the site itself.
 
 To preview: run `python3 -m http.server` in this folder and open http://localhost:8000.
+
+CC0 photo sources (Wikimedia Commons): `kitchen` "Kitchen (Unsplash).jpg", `carpet` "120 E 8th St, Los Angeles, United States (Unsplash).jpg", `restroom` "Baños del Mazatlán International Center, 3 de febrero de 2023.jpg".
