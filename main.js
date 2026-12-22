@@ -140,6 +140,7 @@ const form = document.getElementById('quote-form');
 function setForm(key) {
   form.querySelector(`[data-key="${key}"]`).checked = true;
   document.getElementById('show-field').hidden = key !== 'production';
+  form.elements.Production.required = key === 'production';
   form.querySelectorAll('.chips label').forEach(l => {
     const box = l.querySelector('input');
     l.hidden = !l.dataset.for.split(' ').includes(key) && !box.checked;
@@ -165,11 +166,56 @@ const after = document.getElementById('after');
 const text = document.getElementById('after-text');
 const copy = document.getElementById('copy');
 
+// Every field has to be filled in. Messages show under the field, and clear once it is fixed.
+form.noValidate = true;
+const picks = document.getElementById('services-pick');
+const ASK = {
+  Location: 'Enter the city or address.', Date: 'Enter a date, or how often you need us.', Production: 'Enter the production name.',
+  Details: 'Tell us a little about the job.', Name: 'Enter your name.', Phone: 'Enter a phone number with area code.',
+};
+function mark(el, message) {
+  const inputs = el === picks ? [...picks.querySelectorAll('input')] : [el];
+  const id = `err-${el.name || el.id}`;
+  let note = document.getElementById(id);
+  if (message && !note) {
+    note = document.createElement('span');
+    note.id = id;
+    note.className = 'err';
+    el.after(note);
+  }
+  if (note) message ? note.textContent = message : note.remove();
+  picks === el && picks.classList.toggle('bad', !!message);
+  inputs.forEach(i => {
+    message ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid');
+    message ? i.setAttribute('aria-describedby', id) : i.removeAttribute('aria-describedby');
+  });
+  return message ? inputs.find(i => !i.closest('label').hidden) : null;
+}
+function check(el) {
+  if (el === picks) return mark(picks, picks.querySelector(':checked') ? '' : 'Pick at least one service.');
+  const value = el.value.trim();
+  const ok = !el.required || (el.name === 'Phone' ? value.replace(/\D/g, '').length >= 10 : value);
+  return mark(el, ok ? '' : ASK[el.name]);
+}
+const recheck = e => {
+  const el = e.target.name === 'Services' ? picks : e.target;
+  if (e.target.name === 'Client') { if (form.elements.Production.hasAttribute('aria-invalid')) check(form.elements.Production); }
+  else if (el === picks ? picks.classList.contains('bad') : el.hasAttribute('aria-invalid')) check(el);
+};
+form.addEventListener('input', recheck);
+
 form.addEventListener('submit', e => {
   e.preventDefault();
+  const wrong = [picks, ...Object.keys(ASK).map(k => form.elements[k])].map(check).filter(Boolean);
+  if (wrong.length) {
+    after.hidden = true;
+    wrong[0].focus({ preventScroll: true });
+    wrong[0].closest('label').scrollIntoView({ block: 'center' });
+    return;
+  }
   const f = new FormData(form);
   const get = k => (f.get(k) || '').trim();
-  const services = f.getAll('Services').join(', ') || 'Not sure yet';
+  const services = f.getAll('Services').join(', ') ;
   const production = get('Client') === 'Production' && get('Production');
   const body = [
     `Name: ${get('Name')}`,

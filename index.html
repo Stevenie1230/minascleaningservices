@@ -228,8 +228,8 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend>What do you need? <span class="opt">Choose any</span></legend>
-          <div class="chips">
+          <legend>What do you need? <span class="opt">Pick one or more</span></legend>
+          <div class="chips" id="services-pick">
             <label data-for="production"><input type="checkbox" name="Services" value="On-set &amp; emergency clean-up"><span>On-set &amp; emergency clean-up</span></label>
             <label data-for="production commercial"><input type="checkbox" name="Services" value="Trash sweeps"><span>Trash sweeps</span></label>
             <label data-for="production residential commercial"><input type="checkbox" name="Services" value="Pressure &amp; power washing"><span>Pressure &amp; power washing</span></label>
@@ -243,10 +243,10 @@
           <legend>Where and when?</legend>
           <div class="two">
             <label>City or address <input name="Location" autocomplete="address-level2" required></label>
-            <label>Date <span class="opt">(optional)</span> <input name="Date" placeholder="A date, or weekly"></label>
+            <label>Date <input name="Date" placeholder="A date, or weekly" required></label>
           </div>
-          <label id="show-field">Production name <span class="opt">(optional)</span> <input name="Production"></label>
-          <label>Anything else? <span class="opt">(optional)</span> <textarea name="Details" rows="3" placeholder="Size of the space, access, parking"></textarea></label>
+          <label id="show-field">Production name <input name="Production"></label>
+          <label>About the job <textarea name="Details" rows="3" placeholder="Size of the space, access, parking" required></textarea></label>
         </fieldset>
         <fieldset>
           <legend>How do we reach you?</legend>

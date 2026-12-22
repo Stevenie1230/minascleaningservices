@@ -160,11 +160,16 @@ input:focus,textarea:focus{outline:2px solid var(--navy);outline-offset:0;border
 .cards b{font-weight:600;font-family:var(--display);line-height:1.3}
 .cards small{font-weight:400;font-size:.9375rem;line-height:1.4;color:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:.6rem}
-.chips label>span{display:block;padding:.6rem 1rem;border:1px solid #747b9c;border-radius:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s}
+.chips label>span{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;border:1px solid #747b9c;border-radius:10px;font-weight:500;line-height:1.35;cursor:pointer;transition:background .15s}
 .cards label:hover>span,.chips label:hover>span{background:var(--mist)}
 .cards input:checked+span,.chips input:checked+span{background:#dceaff;border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);color:var(--navy)}
 .cards input:checked+span small{color:var(--ink)}
 .cards input:focus-visible+span,.chips input:focus-visible+span{outline:3px solid var(--sky);outline-offset:3px}
+.chips label>span::before{content:"";flex:none;width:1.15rem;height:1.15rem;border:1.5px solid #747b9c;border-radius:5px;background:var(--white)}
+.chips input:checked+span::before{border-color:var(--navy);background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center/100%}
+.err{display:block;margin-top:.4rem;font-size:.9375rem;font-weight:500;color:#b3172b}
+input[aria-invalid=true]:not([type=checkbox]),textarea[aria-invalid=true]{border-color:#b3172b;box-shadow:inset 0 0 0 1px #b3172b}
+.chips.bad label>span{border-color:#b3172b}
 form>.btn{width:100%}
 .note{margin-top:-1rem;font-size:1rem;color:var(--soft)}
 .after{min-width:0;overflow-wrap:anywhere;padding:1.1rem;background:var(--mist);border-radius:4px}
