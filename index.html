@@ -12,9 +12,10 @@
 <meta property="og:description" content="Professional cleaning and restoration services you can trust, across Southern California.">
 <meta property="og:image" content="https://minascleaningservices.net/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#080e1f">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
 {
@@ -53,11 +54,13 @@
 
 <main id="main">
   <section class="hero">
-    <div class="shirt" data-depth="images/shirt-depth.bin" data-light="images/shirt-light.webp" data-logo="images/shirt-logo.webp" data-cloth="images/shirt-plain.webp"><img src="images/shirt.webp" alt="Man seen from the back wearing the navy Mina's Cleaning Services uniform T-shirt with the round logo" width="3006" height="2092" draggable="false"></div>
+    <div class="shirt" data-depth="images/shirt-depth.bin" data-light="images/shirt-light.webp" data-logo="images/shirt-logo.webp"><img src="images/shirt.webp" alt="Man seen from the back wearing the navy Mina's Cleaning Services uniform T-shirt with the round logo" width="3006" height="2092" draggable="false"></div>
+    <svg class="arc" viewBox="0 0 1000 1000" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2f8fe0" stop-opacity="0"/><stop offset=".45" stop-color="#35c5fb" stop-opacity=".55"/><stop offset="1" stop-color="#7db1fe" stop-opacity=".9"/></linearGradient></defs><path fill="url(#g)" d="M120 620A440 440 0 0 1 860 170A470 470 0 0 0 120 620Z"/><path fill="url(#g)" d="M890 380A440 440 0 0 1 240 880A480 480 0 0 0 890 380Z"/></svg>
     <div class="hero-text">
-      <h1><span>Mina’s </span><span>Cleaning </span><span>Services</span></h1>
-      <p>We are a professional cleaning and restoration company built on trust, hard work and pride in what we do. We work with TV and film productions, businesses and homes across Southern California.</p>
-      <div class="actions"><a class="btn btn-navy" href="#contact">Get a quote</a><a class="btn" href="tel:+18779406462">Call us</a></div>
+      <h1><span class="l1">Mina’s </span><span class="l23"><span class="l2">Cleaning </span><span class="l3">Services</span></span></h1>
+      <div class="row"><p>We are a professional cleaning and restoration company built on trust, hard work and pride in what we do. We work with TV and film productions, businesses and homes across Southern California.</p>
+      <div class="actions"><a class="btn btn-navy" href="#contact">Get a quote</a><a class="btn" href="tel:+18779406462">Call us</a></div></div>
+      <ul class="who"><li><a href="#contact" data-pick="production"><b>Productions</b>TV, film and events</a></li><li><a href="#contact" data-pick="residential"><b>Homes</b>Houses and apartments</a></li><li><a href="#contact" data-pick="commercial"><b>Businesses</b>Offices, venues and private property</a></li></ul>
     </div>
     <button class="btn skip-intro" type="button">Skip intro</button>
   </section>
@@ -205,7 +208,7 @@
   <section class="quote" id="contact">
     <div class="wrap quote-in">
       <div class="quote-side">
-        <h2>Get a quote or contact us</h2>
+        <h2>Get a quote<br>or contact us</h2>
         <p>Tell us what needs cleaning. For emergency clean-up, please call.</p>
         <dl>
           <div><dt>Phone</dt><dd><a href="tel:+18779406462">(877) 940-6462</a></dd></div>
@@ -266,8 +269,14 @@
 
 <footer>
   <div class="wrap foot">
-    <img src="logo.svg" alt="" width="102" height="84" loading="lazy">
-    <p>© 2026 Mina's Cleaning Services<br>Los Angeles, California</p>
+    <p class="foot-name"><span>Mina’s</span> Cleaning Services</p>
+    <div class="foot-cols">
+      <img src="logo.svg" alt="" width="102" height="84" loading="lazy">
+      <ul><li><a href="#about">About us</a></li><li><a href="#work">Our work</a></li><li><a href="#before-after">Before &amp; after</a></li><li><a href="#videos">Videos</a></li></ul>
+      <ul><li><a href="#services">Services</a></li><li><a href="#area">Service area</a></li><li><a href="#contact">Get a quote</a></li><li><a href="https://www.instagram.com/minas_cleaning/">Instagram</a></li></ul>
+      <ul class="mail"><li><a href="tel:+18779406462">(877) 940-6462</a></li><li><a href="mailto:info@minascleaningservices.net">info@minascleaningservices.net</a></li><li><a href="mailto:minascleaningservices19@gmail.com">minascleaningservices19@gmail.com</a></li></ul>
+    </div>
+    <p class="foot-end">© 2026 Mina's Cleaning Services, Los Angeles, California</p>
   </div>
 </footer>
 
