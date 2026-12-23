@@ -55,6 +55,64 @@ document.querySelectorAll('.rise').forEach(el => {
   rise.observe(el);
 });
 
+// ---------- Our work: the panel you point at opens, a click shows the photo full size ----------
+const jobs = [...document.querySelectorAll('.work li')];
+const open = li => jobs.forEach(j => { if ((jobs.indexOf(j) < 5) === (jobs.indexOf(li) < 5)) j.classList.toggle('open', j === li); }); // one open panel in each row
+[0, 5].forEach(i => jobs[i].classList.add('open'));
+const viewer = document.querySelector('.viewer');
+const big = viewer.querySelector('img');
+let shown = 0;
+function showJob(i) {
+  shown = (i + jobs.length) % jobs.length;
+  const small = jobs[shown].querySelector('img'), fresh = big.cloneNode();
+  fresh.src = small.src;
+  fresh.alt = small.alt;
+  viewer.querySelector('img').replaceWith(fresh); // a new picture plays the fade
+  viewer.querySelector('h3').textContent = jobs[shown].querySelector('h3').textContent;
+  viewer.querySelector('figcaption p').textContent = jobs[shown].querySelector('p').textContent;
+  viewer.querySelector('.count').textContent = `${shown + 1} of ${jobs.length}`;
+}
+jobs.forEach((li, i) => {
+  const button = li.querySelector('button');
+  li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(li); });
+  button.addEventListener('focus', () => open(li));
+  button.addEventListener('click', () => { showJob(i); viewer.showModal(); });
+});
+viewer.querySelector('.shut').addEventListener('click', () => viewer.close());
+viewer.querySelector('.prev').addEventListener('click', () => showJob(shown - 1));
+viewer.querySelector('.next').addEventListener('click', () => showJob(shown + 1));
+viewer.addEventListener('close', () => jobs[shown].querySelector('button').focus({ preventScroll: true }));
+viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') showJob(shown - 1); if (e.key === 'ArrowRight') showJob(shown + 1); });
+let from = null;
+viewer.addEventListener('pointerdown', e => { from = e.target.closest('button') ? null : e.clientX; });
+viewer.addEventListener('pointerup', e => { if (from !== null && Math.abs(e.clientX - from) > 45) showJob(shown + (e.clientX < from ? 1 : -1)); from = null; });
+
+// ---------- About us: a pile of photos. Drag the top one away, or press Next photo ----------
+const pile = document.querySelector('.pile'), top_ = pile.querySelector('.pile-in');
+let prints = [...pile.querySelectorAll('img')], busy = false, grab = null, dragged = false;
+const TILT = [-2.5, 3.5, -5, 6, -1];
+function lay() {
+  prints.forEach((p, i) => { p.style.zIndex = prints.length - i; p.style.setProperty('--tilt', TILT[i] + 'deg'); p.style.setProperty('--dx', '0px'); });
+  pile.querySelector('.pile-name').textContent = prints[0].alt;
+}
+function flip(way) {
+  if (busy) return;
+  busy = true;
+  const p = prints[0];
+  p.classList.remove('held');
+  p.style.setProperty('--dx', way * 115 + '%');
+  p.style.setProperty('--tilt', way * 14 + 'deg');
+  setTimeout(() => { prints.push(prints.shift()); lay(); busy = false; }, still ? 0 : 330);
+}
+lay();
+top_.addEventListener('pointerdown', e => { if (busy) return; grab = e.clientX; dragged = false; top_.setPointerCapture(e.pointerId); prints[0].classList.add('held'); });
+top_.addEventListener('pointermove', e => { if (grab === null) return; const d = e.clientX - grab; if (Math.abs(d) > 6) dragged = true; prints[0].style.setProperty('--dx', d + 'px'); prints[0].style.setProperty('--tilt', TILT[0] + d / 28 + 'deg'); });
+const drop_ = e => { if (grab === null) return; const d = e.clientX - grab; grab = null; prints[0].classList.remove('held'); if (e.type === 'pointerup' && Math.abs(d) > 70) flip(Math.sign(d)); else lay(); };
+top_.addEventListener('pointerup', drop_);
+top_.addEventListener('pointercancel', drop_);
+top_.addEventListener('click', () => { if (!dragged) flip(1); dragged = false; });
+pile.querySelector('.btn').addEventListener('click', () => flip(1));
+
 // ---------- Job videos: silent, play while on screen, tap to pause ----------
 document.querySelectorAll('.clip').forEach(box => {
   const video = box.querySelector('video'), button = box.querySelector('button');
@@ -256,7 +314,7 @@ document.querySelectorAll('.work ul, .services ul, .quote').forEach(area => area
   });
 }));
 
-// ---------- The uniform in a dark room, and the intro: logo on black, zoom out to the shirt, shirt moves aside ----------
+// ---------- The uniform, and the intro: logo on black, the light comes on, zoom out to the shirt, shirt moves aside ----------
 // images/shirt.webp is the owner's picture of the uniform from the back, cut out. images/shirt-depth.bin says how far each point of it stands out,
 // so he can turn to the right, and images/shirt-light.webp holds the shape and the edges for the light.
 const page = document.documentElement;
@@ -419,7 +477,7 @@ const noShirt = () => { endIntro(); document.querySelector('.stage')?.remove(); 
       lit = ease(t, 1.45, 3.1);
       turn = REST * ease(t, 2.5, 4.9);
       dim = ease(t, 3.3, 4.9);
-      hero.style.setProperty('--glow', lit);
+      hero.style.setProperty('--glow', lit * lit);
       hero.style.setProperty('--glow-x', 50 + (GLOW - 50) * move + '%');
       if (t > 4) endIntro();
       if (t > 5.2) { intro = false; touched = -9999; hero.style.removeProperty('--glow-x'); }
