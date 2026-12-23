@@ -23,6 +23,13 @@ document.querySelectorAll('.ba').forEach(box => {
   const user = () => { touched = true; show(+range.value); };
   range.addEventListener('pointerdown', () => { touched = true; });
   range.addEventListener('input', user);
+  // On a phone or iPad: slide a finger across the picture, or tap a spot. Up and down still scrolls the page.
+  let from = null, drag = false;
+  const at = x => { const r = box.getBoundingClientRect(); range.value = Math.min(Math.max((x - r.left) / r.width * 100, 0), 100); user(); };
+  box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { from = e.clientX; drag = false; } });
+  box.addEventListener('pointermove', e => { if (from === null) return; if (Math.abs(e.clientX - from) > 6) drag = true; if (drag) at(e.clientX); });
+  box.addEventListener('pointerup', e => { if (from !== null && !drag) at(e.clientX); from = null; });
+  box.addEventListener('pointercancel', () => { from = null; });
   if (still) return;
   // Sweeps once when it first comes into view, to show that it moves.
   const stops = [50, 80, 24, 50];
