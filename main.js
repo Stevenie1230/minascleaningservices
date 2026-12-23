@@ -55,27 +55,54 @@ document.querySelectorAll('.rise').forEach(el => {
   rise.observe(el);
 });
 
-// ---------- Our work: a row of photos. Back and Next move it, and any photo opens full size ----------
-const rail = document.querySelector('.rail');
-const jobs = [...rail.children];
-const [railBack, railNext] = document.querySelectorAll('.rail-steps .btn');
-const inView = () => Math.max(1, Math.floor(rail.clientWidth / jobs[0].offsetWidth)); // photos that fit side by side
-const first = () => rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8 ? jobs.length - inView() : Math.round(rail.scrollLeft / (jobs[1].offsetLeft - jobs[0].offsetLeft));
-function railState() {
-  const n = inView(), at = first();
-  railBack.disabled = at <= 0;
-  railNext.disabled = at >= jobs.length - n;
-  document.querySelector('.rail-steps span').textContent = n > 1 ? `Photos ${at + 1} to ${at + n} of ${jobs.length}` : `Photo ${at + 1} of ${jobs.length}`;
+// ---------- Our work: a few photos, more on request. Any photo opens full size ----------
+const grid = document.querySelector('.jobs');
+const jobs = [...grid.children];
+const more = document.querySelector('.more');
+more.querySelector('button').addEventListener('click', () => {
+  grid.classList.add('all');
+  more.remove();
+  jobs[5].querySelector('.view').focus({ preventScroll: true });
+});
+// The first photo grows to the full width as it comes up the screen.
+const lead = jobs[0].querySelector('.ph');
+function grow() {
+  const top = lead.getBoundingClientRect().top;
+  lead.style.setProperty('--k', still ? 1 : Math.min(Math.max((innerHeight - top) / (innerHeight * .75), 0), 1).toFixed(3));
 }
-const railGo = way => {
-  const to = Math.min(Math.max(first() + way * inView(), 0), jobs.length - 1);
-  rail.scrollTo({ left: jobs[to].offsetLeft - jobs[0].offsetLeft, behavior: still ? 'auto' : 'smooth' });
+
+// ---------- The ribbon: a line fitted to its section that draws itself as you scroll ----------
+const LINES = { // points are parts of the section's width and height; a curve runs smoothly through them
+  wide: [[-.04, .03], [.2, .09], [.36, .25], [.33, .43], [.14, .5], [.02, .42], [.09, .325], [.3, .29], [.47, .335], [.505, .46], [.62, .55], [.8, .53], [.93, .455], [1.06, .49]],
+  tall: [[-.08, .02], [.5, .055], [.9, .13], [1.1, .22]], // stays clear of the paragraphs
 };
-railBack.addEventListener('click', () => railGo(-1));
-railNext.addEventListener('click', () => railGo(1));
-rail.addEventListener('scroll', railState, { passive: true });
-addEventListener('resize', railState);
-railState();
+const ribbon = document.querySelector('.ribbon'), line = ribbon.querySelector('path');
+let long = 0;
+function fitRibbon() {
+  const w = ribbon.clientWidth, h = ribbon.clientHeight, p = LINES[w > 820 ? 'wide' : 'tall'].map(([x, y]) => [x * w, y * h]);
+  let d = `M${p[0]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += `C${b[0] + (c[0] - a[0]) / 6} ${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6} ${c[1] - (e[1] - b[1]) / 6} ${c}`;
+  }
+  line.setAttribute('d', d);
+  long = line.getTotalLength();
+  line.style.strokeDasharray = long;
+  drawRibbon();
+}
+function drawRibbon() {
+  const b = ribbon.getBoundingClientRect(), k = still ? 1 : Math.min(Math.max((innerHeight * .8 - b.top) / (b.height * (b.width > 820 ? .72 : .3)), 0), 1);
+  line.style.strokeDashoffset = long * (1 - k);
+}
+let due = false;
+addEventListener('scroll', () => {
+  if (due) return;
+  due = true;
+  requestAnimationFrame(() => { due = false; grow(); drawRibbon(); });
+}, { passive: true });
+addEventListener('resize', grow);
+new ResizeObserver(fitRibbon).observe(ribbon);
+grow();
 
 const viewer = document.querySelector('.viewer');
 let shown = 0, opener = null;
@@ -226,7 +253,7 @@ document.querySelectorAll('[data-service]').forEach(a => a.addEventListener('cli
   box.checked = true;
   setForm(fits.includes(now) ? now : fits[0]);
 }));
-// Productions, Homes and Businesses on the homepage open the form with that choice made.
+// Productions, Homes and Businesses open the form with that choice made.
 document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => setForm(a.dataset.pick)));
 setForm('production');
 
@@ -314,15 +341,6 @@ copy.addEventListener('click', async () => {
   }
   setTimeout(() => { copy.textContent = 'Copy my request'; }, 2500);
 });
-
-// ---------- A soft light follows the pointer ----------
-document.querySelectorAll('.work ul, .services ul, .quote').forEach(area => area.addEventListener('pointermove', e => {
-  area.querySelectorAll('li, li a, form').forEach(el => {
-    const b = el.getBoundingClientRect();
-    el.style.setProperty('--x', e.clientX - b.left + 'px');
-    el.style.setProperty('--y', e.clientY - b.top + 'px');
-  });
-}));
 
 // ---------- The uniform, and the intro: logo on black, the light comes on, zoom out to the shirt, shirt moves aside ----------
 // images/shirt.webp is the owner's picture of the uniform from the back, cut out. images/shirt-depth.bin says how far each point of it stands out,
