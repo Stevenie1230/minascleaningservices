@@ -55,63 +55,73 @@ document.querySelectorAll('.rise').forEach(el => {
   rise.observe(el);
 });
 
-// ---------- Our work: the panel you point at opens, a click shows the photo full size ----------
-const jobs = [...document.querySelectorAll('.work li')];
-const open = li => jobs.forEach(j => { if ((jobs.indexOf(j) < 5) === (jobs.indexOf(li) < 5)) j.classList.toggle('open', j === li); }); // one open panel in each row
-[0, 5].forEach(i => jobs[i].classList.add('open'));
+// ---------- Our work: a row of photos. Back and Next move it, and any photo opens full size ----------
+const rail = document.querySelector('.rail');
+const jobs = [...rail.children];
+const [railBack, railNext] = document.querySelectorAll('.rail-steps .btn');
+const inView = () => Math.max(1, Math.floor(rail.clientWidth / jobs[0].offsetWidth)); // photos that fit side by side
+const first = () => rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8 ? jobs.length - inView() : Math.round(rail.scrollLeft / (jobs[1].offsetLeft - jobs[0].offsetLeft));
+function railState() {
+  const n = inView(), at = first();
+  railBack.disabled = at <= 0;
+  railNext.disabled = at >= jobs.length - n;
+  document.querySelector('.rail-steps span').textContent = n > 1 ? `Photos ${at + 1} to ${at + n} of ${jobs.length}` : `Photo ${at + 1} of ${jobs.length}`;
+}
+const railGo = way => {
+  const to = Math.min(Math.max(first() + way * inView(), 0), jobs.length - 1);
+  rail.scrollTo({ left: jobs[to].offsetLeft - jobs[0].offsetLeft, behavior: still ? 'auto' : 'smooth' });
+};
+railBack.addEventListener('click', () => railGo(-1));
+railNext.addEventListener('click', () => railGo(1));
+rail.addEventListener('scroll', railState, { passive: true });
+addEventListener('resize', railState);
+railState();
+
 const viewer = document.querySelector('.viewer');
-const big = viewer.querySelector('img');
-let shown = 0;
+let shown = 0, opener = null;
 function showJob(i) {
   shown = (i + jobs.length) % jobs.length;
-  const small = jobs[shown].querySelector('img'), fresh = big.cloneNode();
+  const small = jobs[shown].querySelector('img'), old = viewer.querySelector('img'), fresh = old.cloneNode();
   fresh.src = small.src;
   fresh.alt = small.alt;
-  viewer.querySelector('img').replaceWith(fresh); // a new picture plays the fade
+  old.replaceWith(fresh); // a new picture plays the fade
   viewer.querySelector('h3').textContent = jobs[shown].querySelector('h3').textContent;
   viewer.querySelector('figcaption p').textContent = jobs[shown].querySelector('p').textContent;
-  viewer.querySelector('.count').textContent = `${shown + 1} of ${jobs.length}`;
+  viewer.querySelector('.count').textContent = `Photo ${shown + 1} of ${jobs.length}`;
 }
-jobs.forEach((li, i) => {
-  const button = li.querySelector('button');
-  li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(li); });
-  button.addEventListener('focus', () => open(li));
-  button.addEventListener('click', () => { showJob(i); viewer.showModal(); });
-});
+jobs.forEach((li, i) => li.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { opener = b; showJob(i); viewer.showModal(); })));
 viewer.querySelector('.shut').addEventListener('click', () => viewer.close());
 viewer.querySelector('.prev').addEventListener('click', () => showJob(shown - 1));
 viewer.querySelector('.next').addEventListener('click', () => showJob(shown + 1));
-viewer.addEventListener('close', () => jobs[shown].querySelector('button').focus({ preventScroll: true }));
+viewer.addEventListener('close', () => opener.focus({ preventScroll: true }));
 viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') showJob(shown - 1); if (e.key === 'ArrowRight') showJob(shown + 1); });
 let from = null;
 viewer.addEventListener('pointerdown', e => { from = e.target.closest('button') ? null : e.clientX; });
 viewer.addEventListener('pointerup', e => { if (from !== null && Math.abs(e.clientX - from) > 45) showJob(shown + (e.clientX < from ? 1 : -1)); from = null; });
 
-// ---------- About us: a pile of photos. Drag the top one away, or press Next photo ----------
-const pile = document.querySelector('.pile'), top_ = pile.querySelector('.pile-in');
-let prints = [...pile.querySelectorAll('img')], busy = false, grab = null, dragged = false;
-const TILT = [-2.5, 3.5, -5, 6, -1];
-function lay() {
-  prints.forEach((p, i) => { p.style.zIndex = prints.length - i; p.style.setProperty('--tilt', TILT[i] + 'deg'); p.style.setProperty('--dx', '0px'); });
-  pile.querySelector('.pile-name').textContent = prints[0].alt;
+// ---------- About us: a few photos with Back and Next ----------
+const show = document.querySelector('.show'), slides = [...show.querySelectorAll('img')];
+let slide = 0;
+function setSlide(i) {
+  slide = (i + slides.length) % slides.length;
+  slides.forEach((p, n) => { p.classList.toggle('on', n === slide); p.setAttribute('aria-hidden', n !== slide); });
+  show.querySelector('.show-name').textContent = slides[slide].alt;
+  show.querySelector('.steps span').textContent = `Photo ${slide + 1} of ${slides.length}`;
 }
-function flip(way) {
-  if (busy) return;
-  busy = true;
-  const p = prints[0];
-  p.classList.remove('held');
-  p.style.setProperty('--dx', way * 115 + '%');
-  p.style.setProperty('--tilt', way * 14 + 'deg');
-  setTimeout(() => { prints.push(prints.shift()); lay(); busy = false; }, still ? 0 : 330);
-}
-lay();
-top_.addEventListener('pointerdown', e => { if (busy) return; grab = e.clientX; dragged = false; top_.setPointerCapture(e.pointerId); prints[0].classList.add('held'); });
-top_.addEventListener('pointermove', e => { if (grab === null) return; const d = e.clientX - grab; if (Math.abs(d) > 6) dragged = true; prints[0].style.setProperty('--dx', d + 'px'); prints[0].style.setProperty('--tilt', TILT[0] + d / 28 + 'deg'); });
-const drop_ = e => { if (grab === null) return; const d = e.clientX - grab; grab = null; prints[0].classList.remove('held'); if (e.type === 'pointerup' && Math.abs(d) > 70) flip(Math.sign(d)); else lay(); };
-top_.addEventListener('pointerup', drop_);
-top_.addEventListener('pointercancel', drop_);
-top_.addEventListener('click', () => { if (!dragged) flip(1); dragged = false; });
-pile.querySelector('.btn').addEventListener('click', () => flip(1));
+const [slideBack, slideNext] = show.querySelectorAll('.btn');
+slideBack.addEventListener('click', () => setSlide(slide - 1));
+slideNext.addEventListener('click', () => setSlide(slide + 1));
+setSlide(0);
+
+// ---------- Before and after: two buttons for people who would rather not drag ----------
+document.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => {
+  const box = b.closest('.ba-box').querySelector('.ba'), range = box.querySelector('input');
+  box.classList.add('step');
+  range.dispatchEvent(new Event('pointerdown'));
+  range.value = b.dataset.to;
+  range.dispatchEvent(new Event('input'));
+  setTimeout(() => box.classList.remove('step'), 750);
+}));
 
 // ---------- Job videos: silent, play while on screen, tap to pause ----------
 document.querySelectorAll('.clip').forEach(box => {
