@@ -548,5 +548,11 @@ footer{margin:0 var(--m) var(--m);border-radius:28px;background:var(--blue);padd
  footer{margin-bottom:.7rem}
  .more .btn{width:100%}
 }
+/* one before and after: words on the left, one big picture on the right */
+.compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2.5rem clamp(2rem,6vw,6rem);align-items:center;padding-inline:clamp(1.1rem,4vw,4rem)}
+.compare-head{display:block}.compare-head p{margin-top:1.5rem;max-width:30rem}
+.compare .pair{display:block;width:100%;margin:0}
+.compare .ba{aspect-ratio:747/890;max-height:min(68svh,880px)}
+@media (max-width:820px){.compare{grid-template-columns:minmax(0,1fr)}.compare .ba{max-height:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
